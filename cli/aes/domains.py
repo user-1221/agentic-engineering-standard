@@ -1485,23 +1485,40 @@ _ASSISTANT_SKILLS = [
     ),
 ]
 
-_ASSISTANT_CONVERSE_COMMAND = CommandDef(
-    id="converse",
-    trigger="/converse",
-    description="Start or resume a conversation session with the assistant",
-    runbook_purpose="Run the assistant's main conversational loop. The agent listens across configured channels, responds to messages, executes skills on demand, and proactively checks heartbeat tasks.",
-    worker_specialty="Multi-platform conversational AI assistant",
+_ASSISTANT_BUILD_COMMAND = CommandDef(
+    id="build",
+    trigger="/build",
+    description="Build the assistant project from scratch: identity, channels, skills, integrations, permissions, tests",
+    runbook_purpose="Construct the complete assistant project. The agent sets up project structure, defines identity and model config, wires channel integrations, implements skills, configures security and permissions, and verifies with tests.",
+    worker_specialty="Constructing assistant projects — identity, channels, skills, integrations",
     runbook_phases=[
-        {"title": "Session Setup", "content": "Load user profile from USER.md. Check HEARTBEAT.md for pending tasks. Review recent conversation history for context continuity."},
-        {"title": "Message Processing", "content": "Receive messages from connected channels. Determine intent — is this a greeting, a question, a skill invocation, or a general conversation? Route accordingly."},
-        {"title": "Skill Execution", "content": "When a skill is triggered (explicitly via command or automatically via context match), execute it and return results to the user."},
-        {"title": "Memory & Wrap-up", "content": "Persist important learnings to MEMORY.md. Update AGENTS.md if the user's preferences or context changed."},
+        {"title": "Project Structure", "content": "Create directory layout matching the AES assistant convention: skills/, config/, scripts/, tests/. Set up pyproject.toml, environment files, and dependency management."},
+        {"title": "Identity & Model", "content": "Configure identity (persona, name, emoji) in agent.yaml. Set up model provider, API key environment variables, and sandbox settings. Create USER.md template for user profile."},
+        {"title": "Channel Integration", "content": "Wire messaging channels (Telegram, Discord, etc.). Set up bot token environment variables, configure channel-specific settings, and implement message routing stubs."},
+        {"title": "Skill Wiring", "content": "Implement skill manifests and runbooks for each configured skill. Wire MCP servers if needed. Set up auto-activation rules and skill dependencies."},
+        {"title": "Security & Permissions", "content": "Configure permissions.yaml with shell confirmation rules, action confirmations, and channel-specific security policies. Set up credential management via environment variables."},
+        {"title": "Tests & Verification", "content": "Write unit tests for skill execution, channel routing, and permission checks. Add integration test that validates the full config. Verify all environment variables are documented."},
+    ],
+)
+
+_ASSISTANT_RUN_COMMAND = CommandDef(
+    id="run",
+    trigger="/run",
+    description="Start the autonomous assistant loop: initialize, monitor channels, execute skills, maintain heartbeat",
+    runbook_purpose="Run the assistant's autonomous agent loop. The agent initializes from stored state, monitors connected channels for messages, executes skills on demand or automatically, persists learnings to memory, and maintains the heartbeat cycle for proactive tasks.",
+    worker_specialty="Running autonomous assistant agents — channel monitoring, skill execution, heartbeat maintenance",
+    runbook_phases=[
+        {"title": "Initialization", "content": "Load user profile from USER.md. Restore session state from MEMORY.md. Check HEARTBEAT.md for pending tasks. Review recent activity log for context continuity."},
+        {"title": "Channel Monitoring", "content": "Connect to configured channels (Telegram, Discord, etc.). Listen for incoming messages. Determine intent — greeting, skill invocation, general conversation, or system command. Route accordingly."},
+        {"title": "Skill Execution", "content": "When a skill is triggered (explicitly via command or automatically via context match), execute it within permission boundaries. Return results to the originating channel. Handle errors gracefully with user-facing messages."},
+        {"title": "Memory & Learning", "content": "Persist important learnings to MEMORY.md. Update active instincts based on interaction patterns. Record conversation context for future sessions."},
+        {"title": "Heartbeat & Maintenance", "content": "Execute heartbeat checklist at configured intervals. Proactively surface important updates (calendar, PRs, unread messages). Respect quiet hours. Log heartbeat results to activity log."},
     ],
 )
 
 ASSISTANT_CONFIG = DomainConfig(
     mode="agent-integrated",
-    workflow_commands=[_ASSISTANT_CONVERSE_COMMAND],
+    workflow_commands=[_ASSISTANT_BUILD_COMMAND, _ASSISTANT_RUN_COMMAND],
 
     # Identity defaults for scaffold
     identity_persona=(
@@ -1527,7 +1544,7 @@ ASSISTANT_CONFIG = DomainConfig(
         "discord": {"enabled": "true", "bot_token_env": "DISCORD_BOT_TOKEN"},
     },
 
-    instructions_description="Personal AI assistant connected to messaging platforms via OpenClaw. Runs 24/7, responds across channels, and executes skills on demand.",
+    instructions_description="Autonomous AI assistant powered by OpenClaw. Runs 24/7, monitors channels, executes skills, and maintains proactive heartbeat tasks.",
     instructions_quick_ref=(
         "```bash\n"
         "aes sync -t openclaw           # generate .openclaw/ config\n"

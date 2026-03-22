@@ -150,7 +150,7 @@ GitHub OAuthによるレジストリAPIトークン管理ダッシュボード�
 | [ml-pipeline](examples/ml-pipeline/) | 機械学習 | Agent-Integrated | discover, examine, train, ... | `/train` |
 | [web-app](examples/web-app/) | Web開発 | Dev-Assist | scaffold, test, deploy, ... | `/build` |
 | [devops](examples/devops/) | インフラ | Dev-Assist | provision, deploy, rollback, ... | `/provision` |
-| [personal-assistant](examples/personal-assistant/) | アシスタント | Agent-Integrated | greeting, web-search | `/converse` |
+| [personal-assistant](examples/personal-assistant/) | アシスタント | Agent-Integrated | greeting, web-search | `/build`, `/run` |
 
 `templates/` ディレクトリには、新規プロジェクトの出発点として使える検証済みAESスキルパッケージが含まれています。MLは完全な7段階パイプライン、webは5スキル、devopsは5スキル、**research** はコンテンツ処理パイプライン用の5スキル、**assistant** は24/7エージェント向けにidentity/model/channelsをスキャフォールドします。
 

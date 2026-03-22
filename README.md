@@ -151,7 +151,7 @@ Four reference implementations in [`examples/`](examples/) and installable domai
 | [ml-pipeline](examples/ml-pipeline/) | Machine Learning | Agent-Integrated | discover, examine, train, ... | `/train` |
 | [web-app](examples/web-app/) | Web Development | Dev-Assist | scaffold, test, deploy, ... | `/build` |
 | [devops](examples/devops/) | Infrastructure | Dev-Assist | provision, deploy, rollback, ... | `/provision` |
-| [personal-assistant](examples/personal-assistant/) | Assistant | Agent-Integrated | greeting, web-search | `/converse` |
+| [personal-assistant](examples/personal-assistant/) | Assistant | Agent-Integrated | greeting, web-search | `/build`, `/run` |
 
 The `templates/` directory contains validated AES skill packages that can be used as starting points for new projects. Templates have expanded skill suites — ML has a full 7-stage pipeline, web has 5 skills, devops has 5 skills, **research** has 5 skills for content processing pipelines, and **assistant** scaffolds identity/model/channels for 24/7 agents.
 

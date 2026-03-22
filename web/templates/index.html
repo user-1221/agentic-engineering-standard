@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/style.css?v=18">
+    <link rel="stylesheet" href="/static/style.css?v=19">
 </head>
 <body class="page-home">
     <a href="#main-content" class="skip-to-content">{{index .T "skip_content"}}</a>
@@ -142,87 +142,46 @@
             </div>
         </section>
 
-        <section class="home-anatomy animate-in" aria-label="Directory structure">
-            <span class="section-label">{{index .T "anatomy_label"}}</span>
-            <h2>{{index .T "anatomy_title"}}</h2>
-            <p class="anatomy-desc">{{index .T "anatomy_desc"}}</p>
-            <div class="anatomy-tree">
-                <pre class="tree-block"><code><span class="tree-dir">.agent/</span>
-  <span class="tree-file">agent.yaml</span>          <span class="tree-ann">{{index .T "ann_agent"}}</span>
-  <span class="tree-file">instructions.md</span>     <span class="tree-ann">{{index .T "ann_instructions"}}</span>
-  <span class="tree-file">permissions.yaml</span>    <span class="tree-ann">{{index .T "ann_permissions"}}</span>
-  <span class="tree-dir">skills/</span>             <span class="tree-ann">{{index .T "ann_skills"}}</span>
-    <span class="tree-file">deploy.skill.yaml</span>
-    <span class="tree-file">deploy.md</span>
-  <span class="tree-dir">workflows/</span>          <span class="tree-ann">{{index .T "ann_workflows"}}</span>
-  <span class="tree-dir">memory/</span>             <span class="tree-ann">{{index .T "ann_memory"}}</span>
-  <span class="tree-dir">commands/</span>           <span class="tree-ann">{{index .T "ann_commands"}}</span>
-  <span class="tree-dir">registry/</span>           <span class="tree-ann">{{index .T "ann_registry"}}</span></code></pre>
-            </div>
-        </section>
-
-        <section class="home-terminal animate-in" aria-label="Quick start">
-            <div class="terminal">
-                <div class="terminal-header">
-                    <div class="terminal-dots">
-                        <span></span><span></span><span></span>
-                    </div>
-                    <span class="terminal-title">terminal</span>
-                </div>
-                <pre class="terminal-body"><code><span class="t-comment">{{index .T "term_1"}}</span>
-<span class="t-prompt">$</span> pipx install aes-cli
-
-<span class="t-comment">{{index .T "term_2"}}</span>
-<span class="t-prompt">$</span> aes init
-
-<span class="t-comment">{{index .T "term_3"}}</span>
-<span class="t-prompt">$</span> aes validate
-
-<span class="t-comment">{{index .T "term_4"}}</span>
-<span class="t-prompt">$</span> aes search <span class="t-string">"deploy"</span>
-
-<span class="t-comment">{{index .T "term_5"}}</span>
-<span class="t-prompt">$</span> aes install aes-hub/deploy@^1.0.0</code></pre>
-            </div>
-        </section>
-
-        <section class="home-how animate-in" aria-label="How it works">
-            <span class="section-label">{{index .T "how_label"}}</span>
-            <h2>{{index .T "how_title"}}</h2>
-            <div class="how-steps">
-                <div class="how-step animate-in stagger-1">
-                    <div class="how-step-number">1</div>
-                    <div class="how-step-icon">
+        <section class="home-journeys animate-in" aria-label="Get started">
+            <span class="section-label">{{index .T "journey_label"}}</span>
+            <h2>{{index .T "journey_title"}}</h2>
+            <p class="journey-desc">{{index .T "journey_desc"}}</p>
+            <div class="journey-grid">
+                <div class="journey-card animate-in stagger-1">
+                    <div class="journey-icon">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 10l7-7 7 7"/></svg>
                     </div>
-                    <h3>{{index .T "how_step1_title"}}</h3>
-                    <p>{{index .T "how_step1_desc"}}</p>
-                </div>
-                <div class="how-step-arrow">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
-                </div>
-                <div class="how-step animate-in stagger-2">
-                    <div class="how-step-number">2</div>
-                    <div class="how-step-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="21" x2="15" y2="21"/></svg>
+                    <h3>{{index .T "journey_new_title"}}</h3>
+                    <p>{{index .T "journey_new_desc"}}</p>
+                    <div class="journey-terminal">
+                        <pre><code><span class="t-prompt">$</span> aes init
+<span class="t-prompt">$</span> aes sync -t claude</code></pre>
                     </div>
-                    <h3>{{index .T "how_step2_title"}}</h3>
-                    <p>{{index .T "how_step2_desc"}}</p>
+                    <ul class="journey-steps">
+                        <li>{{index .T "journey_new_step1"}}</li>
+                        <li>{{index .T "journey_new_step2"}}</li>
+                        <li>{{index .T "journey_new_step3"}}</li>
+                    </ul>
+                    <a href="/how-it-works" class="btn btn-ghost">{{index .T "journey_new_cta"}} &rarr;</a>
                 </div>
-                <div class="how-step-arrow">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
-                </div>
-                <div class="how-step animate-in stagger-3">
-                    <div class="how-step-number">3</div>
-                    <div class="how-step-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                <div class="journey-card animate-in stagger-2">
+                    <div class="journey-icon journey-icon-existing">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
                     </div>
-                    <h3>{{index .T "how_step3_title"}}</h3>
-                    <p>{{index .T "how_step3_desc"}}</p>
+                    <h3>{{index .T "journey_existing_title"}}</h3>
+                    <p>{{index .T "journey_existing_desc"}}</p>
+                    <div class="journey-terminal">
+                        <pre><code><span class="t-prompt">$</span> cd my-existing-app
+<span class="t-prompt">$</span> aes init
+<span class="t-prompt">$</span> aes sync</code></pre>
+                    </div>
+                    <ul class="journey-steps">
+                        <li>{{index .T "journey_existing_step1"}}</li>
+                        <li>{{index .T "journey_existing_step2"}}</li>
+                        <li>{{index .T "journey_existing_step3"}}</li>
+                    </ul>
+                    <a href="/how-it-works" class="btn btn-ghost">{{index .T "journey_existing_cta"}} &rarr;</a>
                 </div>
-            </div>
-            <div class="how-more">
-                <a href="/how-it-works" class="btn btn-ghost">{{index .T "nav_how"}} &rarr;</a>
             </div>
         </section>
 

@@ -55,6 +55,7 @@ body {
     display: flex;
     flex-direction: column;
     font-size: 1rem;
+    overflow-x: hidden;
 }
 
 a {
@@ -826,7 +827,7 @@ footer p {
 }
 
 /* Brighter heading color for stronger hierarchy */
-.home-hero h1, .home-anatomy h2, .home-features h2, .home-ecosystem h2, .home-cta h2 {
+.home-hero h1, .home-journeys h2, .home-features h2, .home-ecosystem h2, .home-cta h2 {
     color: var(--gray-6);
 }
 
@@ -1003,10 +1004,6 @@ a:focus-visible {
    TERMINAL
    ============================================================ */
 
-.home-terminal {
-    padding: var(--space-6) 0;
-    position: relative;
-}
 .terminal {
     max-width: 620px;
     margin: 0 auto;
@@ -1074,57 +1071,133 @@ a:focus-visible {
 }
 
 /* ============================================================
-   ANATOMY SECTION
+   JOURNEYS SECTION
    ============================================================ */
 
-.home-anatomy {
+.home-journeys {
     text-align: center;
-    padding: var(--space-6) 0;
+    padding: var(--space-6) var(--space-4);
+    margin: 0 calc(-1 * var(--space-4));
     position: relative;
 }
-.home-anatomy h2 {
+.home-journeys h2 {
     font-size: clamp(2rem, 4.5vw, 2.75rem);
     font-weight: 700;
     letter-spacing: -0.03em;
     margin-bottom: 0.75rem;
 }
-.home-anatomy h2 code {
-    font-size: 0.85em;
-    color: var(--accent);
-    background: var(--accent-subtle);
-    border-color: var(--accent-border);
-}
-.anatomy-desc {
+.journey-desc {
     color: var(--text-muted);
     font-size: 1rem;
-    max-width: 540px;
-    margin: 0 auto;
+    max-width: 600px;
+    margin: 0 auto var(--space-5);
     line-height: 1.7;
 }
-.anatomy-tree {
-    max-width: 520px;
-    margin: var(--space-4) auto 0;
+.journey-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-4);
+    max-width: 820px;
+    margin: 0 auto;
     text-align: left;
 }
-.tree-block {
+.journey-card {
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: var(--space-3) var(--space-4);
-    font-size: 0.875rem;
-    line-height: 1.8;
-    margin: 0;
+    padding: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    transition: border-color 0.2s;
 }
-.tree-block code {
+.journey-card:hover {
+    border-color: var(--accent-border);
+}
+.journey-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-subtle);
+    border: 1px solid var(--accent-border);
+    border-radius: 12px;
+    color: var(--accent);
+    margin-bottom: 0.25rem;
+}
+.journey-icon svg {
+    width: 22px;
+    height: 22px;
+}
+.journey-icon-existing {
+    color: var(--violet);
+    background: rgba(121, 40, 202, 0.06);
+    border-color: rgba(121, 40, 202, 0.15);
+}
+.journey-card h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--gray-6);
+}
+.journey-card p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+.journey-card p code {
+    font-size: 0.85em;
+}
+.journey-terminal {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin: 0.25rem 0;
+}
+.journey-terminal pre {
+    margin: 0;
+    background: transparent;
+    border: none;
+    padding: 0;
+}
+.journey-terminal code {
+    font-size: 0.8125rem;
+    line-height: 1.7;
     background: none;
     border: none;
     padding: 0;
-    font-size: 0.875rem;
-    line-height: 1.8;
 }
-.tree-dir { color: var(--accent); font-weight: 600; }
-.tree-file { color: var(--text); }
-.tree-ann { color: #666; }
+.journey-steps {
+    list-style: none;
+    padding: 0;
+    margin: 0.25rem 0 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+.journey-steps li {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    padding-left: 1.25rem;
+    position: relative;
+}
+.journey-steps li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.45em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.5;
+}
+.journey-card .btn {
+    margin-top: auto;
+    align-self: flex-start;
+}
 
 /* ============================================================
    FEATURES (home page)
@@ -1268,94 +1341,6 @@ a:focus-visible {
     background: #666;
 }
 
-/* ============================================================
-   HOW IT WORKS
-   ============================================================ */
-
-.home-how {
-    text-align: center;
-    padding: var(--space-6) var(--space-4);
-    margin: 0 calc(-1 * var(--space-4));
-    position: relative;
-    background: rgba(255, 255, 255, 0.015);
-}
-.home-how h2 {
-    font-size: clamp(2rem, 4.5vw, 2.75rem);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    margin-bottom: var(--space-5);
-    color: var(--gray-6);
-}
-.how-steps {
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    gap: var(--space-3);
-    max-width: 820px;
-    margin: 0 auto;
-}
-.how-step {
-    flex: 1;
-    max-width: 220px;
-    text-align: center;
-}
-.how-step-number {
-    font-family: var(--mono);
-    font-size: 0.6875rem;
-    color: var(--accent);
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    margin-bottom: 0.75rem;
-}
-.how-step-icon {
-    width: 56px;
-    height: 56px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--accent-subtle);
-    border: 1px solid var(--accent-border);
-    border-radius: 16px;
-    color: var(--accent);
-    margin: 0 auto var(--space-2);
-}
-.how-step-icon svg {
-    width: 24px;
-    height: 24px;
-}
-/* Step icon color differentiation */
-.how-steps > .how-step:nth-of-type(2) .how-step-icon {
-    color: var(--violet);
-    background: rgba(121, 40, 202, 0.06);
-    border-color: rgba(121, 40, 202, 0.15);
-}
-.how-steps > .how-step:nth-of-type(3) .how-step-icon {
-    color: var(--success);
-    background: rgba(80, 227, 194, 0.06);
-    border-color: rgba(80, 227, 194, 0.15);
-}
-.how-step h3 {
-    font-size: 1.125rem;
-    font-weight: 600;
-    color: var(--gray-6);
-    margin-bottom: 0.5rem;
-}
-.how-step p {
-    color: var(--text-muted);
-    font-size: 0.875rem;
-    line-height: 1.6;
-}
-.how-step p code {
-    font-size: 0.8em;
-}
-.how-step-arrow {
-    color: var(--text-muted);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding-top: 3.5rem;
-    opacity: 0.4;
-}
 
 /* ============================================================
    STATS BAR
@@ -1631,9 +1616,7 @@ a:focus-visible {
 
 /* Section dividers */
 .home-why::after,
-.home-terminal::after,
-.home-anatomy::after,
-.home-how::after,
+.home-journeys::after,
 .home-features::after,
 .home-compare::after,
 .home-stats::after,
@@ -1793,27 +1776,15 @@ a:focus-visible {
     .home-why {
         padding: var(--space-5) var(--space-3);
     }
-    .home-terminal {
-        padding: var(--space-5) 0;
-    }
-    .home-anatomy,
-    .home-how,
+    .home-journeys,
     .home-features,
     .home-compare,
     .home-stats,
     .home-ecosystem {
         padding: var(--space-5) var(--space-3);
     }
-    .how-steps {
-        flex-direction: column;
-        align-items: center;
-    }
-    .how-step {
-        max-width: 300px;
-    }
-    .how-step-arrow {
-        padding-top: 0;
-        transform: rotate(90deg);
+    .journey-grid {
+        grid-template-columns: 1fr;
     }
     .compare-grid {
         grid-template-columns: 1fr;
@@ -2041,6 +2012,11 @@ a:focus-visible {
     object-fit: contain;
     transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
+/* Codex (ChatGPT) logo is dark — invert for dark background */
+.sync-tool:nth-child(6) .sync-tool-logo,
+.hiw-target-card:nth-child(6) .sync-tool-logo {
+    filter: invert(1);
+}
 .sync-tool-icon-img {
     padding: 12px;
 }
@@ -2053,10 +2029,6 @@ a:focus-visible {
     font-size: 0.85rem;
     color: var(--text-muted);
     font-weight: 500;
-}
-.how-more {
-    text-align: center;
-    margin-top: var(--space-4);
 }
 
 /* ==========================================================================

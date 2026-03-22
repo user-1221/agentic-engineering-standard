@@ -29,10 +29,14 @@ commands:
     path: "commands/memory.md"
     trigger: "/memory"
     description: "Review conversation and save learnings to agent memory"
-  - id: "converse"
-    path: "commands/converse.md"
-    trigger: "/converse"
-    description: "Start or resume a conversation session with the assistant"
+  - id: "build"
+    path: "commands/build.md"
+    trigger: "/build"
+    description: "Build the assistant project from scratch: identity, channels, skills, integrations, permissions, tests"
+  - id: "run"
+    path: "commands/run.md"
+    trigger: "/run"
+    description: "Start the autonomous assistant loop: initialize, monitor channels, execute skills, maintain heartbeat"
 
 lifecycle: "lifecycle.yaml"
 

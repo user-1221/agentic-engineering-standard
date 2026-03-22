@@ -459,6 +459,8 @@ def _print_post_init_summary(
             ("Cursor", ".cursorrules"),
             ("Copilot", ".github/copilot-instructions.md"),
             ("Windsurf", ".windsurfrules"),
+            ("Codex", "AGENTS.md"),
+            ("OpenClaw", ".openclaw/openclaw.json"),
         ]
         for tool_name, file_name in sync_targets:
             if (project_root / file_name).exists():

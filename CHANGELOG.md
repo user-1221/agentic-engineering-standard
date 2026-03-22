@@ -8,6 +8,14 @@ This project maintains two version tracks:
 
 ## [Unreleased]
 
+## [cli-v0.10.0] — 2026-03-22
+
+### Changed
+- **Assistant domain**: renamed from "24/7 messaging AI" to "24/7 autonomous agent" in init picker (EN + JA)
+- **Assistant commands**: replaced `/converse` with `/build` (scaffold project) + `/run` (start autonomous loop), matching ML (`/build` + `/train`) and Research (`/build` + `/process`) pattern
+- **Sync target display**: `aes init` summary now shows Codex and OpenClaw alongside Claude Code, Cursor, Copilot, and Windsurf
+- Updated `instructions_description` in assistant domain and example/template instructions.md
+
 ## [cli-v0.9.0] — 2026-03-19
 
 ### Added

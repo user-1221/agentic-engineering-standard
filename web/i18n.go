@@ -81,37 +81,22 @@ var translationsEN = Translations{
 	"why_solution_title": "Every session builds on the last",
 	"why_solution_desc":  "AES gives your agent structured memory, real skills, and deep project context. Checked into git, portable across tools.",
 
-	// -- Anatomy section --
-	"anatomy_label": "What you&rsquo;re building",
-	"anatomy_title": `Your project&rsquo;s <code>.agent/</code> brain`,
-	"anatomy_desc":  "Identity, skills, memory, and permissions &mdash; one directory, checked into git.",
-
-	// -- Tree annotations --
-	"ann_agent":        "# Who the agent is",
-	"ann_instructions": "# How it thinks about your project",
-	"ann_permissions":  "# What it&rsquo;s allowed to do",
-	"ann_skills":       "# What it knows how to do",
-	"ann_workflows":    "# How work flows through stages",
-	"ann_memory":       "# What it&rsquo;s learned over time",
-	"ann_commands":     "# Complex tasks it can run",
-	"ann_registry":     "# Installed community skills",
-
-	// -- Terminal --
-	"term_1": "# Install in seconds",
-	"term_2": "# Give your project structured agent context",
-	"term_3": "# Make sure your agent setup is complete",
-	"term_4": "# Find proven skills others have built",
-	"term_5": "# Add deployment expertise to your agent",
-
-	// -- How it works --
-	"how_label":      "How it works",
-	"how_title":      "Three steps to a smarter agent",
-	"how_step1_title": "Initialize",
-	"how_step1_desc":  "<code>aes init</code> scaffolds a <code>.agent/</code> directory tailored to your project",
-	"how_step2_title": "Develop",
-	"how_step2_desc":  "Your agent learns your codebase. Memory builds. Skills get refined every session",
-	"how_step3_title": "Share",
-	"how_step3_desc":  "Publish skills to the registry. Install templates. Reuse across every project",
+	// -- Journeys section --
+	"journey_label":          "Get started",
+	"journey_title":          "Choose your path",
+	"journey_desc":           "Whether you&rsquo;re starting fresh or adding agent context to an existing project, AES gets you there in minutes.",
+	"journey_new_title":      "Starting a new project",
+	"journey_new_desc":       "Pick a domain, scaffold <code>.agent/</code>, and start building with a capable agent from day one.",
+	"journey_new_step1":      "Choose your mode &mdash; Dev-Assist or Agent-Integrated",
+	"journey_new_step2":      "Get pre-built skills and memory templates for your domain",
+	"journey_new_step3":      "Sync to your AI tool and start coding immediately",
+	"journey_new_cta":        "Learn how it works",
+	"journey_existing_title": "Organize an existing project",
+	"journey_existing_desc":  "Run <code>aes init</code> in your repo to layer structured agent context on top of your existing codebase.",
+	"journey_existing_step1": "Auto-detects your project type and suggests a matching template",
+	"journey_existing_step2": "Customize skills, permissions, and memory for your workflow",
+	"journey_existing_step3": "Merges cleanly with existing <code>CLAUDE.md</code> or <code>.cursorrules</code>",
+	"journey_existing_cta":   "Learn how it works",
 
 	// -- Features --
 	"feat_label":       "Why it matters",
@@ -338,37 +323,22 @@ var translationsJA = Translations{
 	"why_solution_title": "毎回のセッションが前回の続きから",
 	"why_solution_desc":  "AESはエージェントに構造化されたメモリ、実用的なスキル、深いプロジェクトコンテキストを与えます。gitで管理、あらゆるツールで利用可能。",
 
-	// -- Anatomy section --
-	"anatomy_label": "全体構造",
-	"anatomy_title": `プロジェクトの<code>.agent/</code>ブレイン`,
-	"anatomy_desc":  "アイデンティティ、スキル、メモリ、権限 &mdash; 1つのディレクトリで、gitに保存。",
-
-	// -- Tree annotations --
-	"ann_agent":        "# エージェントの定義",
-	"ann_instructions": "# プロジェクトの理解方法",
-	"ann_permissions":  "# 許可される操作",
-	"ann_skills":       "# 実行可能なスキル",
-	"ann_workflows":    "# 作業フローの定義",
-	"ann_memory":       "# 蓄積された知識",
-	"ann_commands":     "# 実行可能なコマンド",
-	"ann_registry":     "# インストール済みスキル",
-
-	// -- Terminal --
-	"term_1": "# 数秒でインストール",
-	"term_2": "# プロジェクトに構造化されたエージェントコンテキストを",
-	"term_3": "# エージェント設定の検証",
-	"term_4": "# 他の開発者が作った実証済みスキルを検索",
-	"term_5": "# デプロイのスキルをエージェントに追加",
-
-	// -- How it works --
-	"how_label":       "使い方",
-	"how_title":       "3ステップでスマートなエージェントへ",
-	"how_step1_title": "初期化",
-	"how_step1_desc":  "<code>aes init</code>でプロジェクトに合わせた<code>.agent/</code>ディレクトリを生成",
-	"how_step2_title": "開発",
-	"how_step2_desc":  "エージェントがコードベースを学習。メモリが蓄積。スキルがセッションごとに洗練",
-	"how_step3_title": "共有",
-	"how_step3_desc":  "スキルをレジストリに公開。テンプレートをインストール。すべてのプロジェクトで再利用",
+	// -- Journeys section --
+	"journey_label":          "はじめる",
+	"journey_title":          "あなたに合った方法を選ぶ",
+	"journey_desc":           "新規プロジェクトでも既存プロジェクトでも、AESなら数分でエージェントコンテキストを構築できます。",
+	"journey_new_title":      "新しいプロジェクトを始める",
+	"journey_new_desc":       "ドメインを選び、<code>.agent/</code>をスキャフォールドして、初日から優秀なエージェントと開発を開始。",
+	"journey_new_step1":      "モードを選択 &mdash; Dev-AssistまたはAgent-Integrated",
+	"journey_new_step2":      "ドメインに合ったスキルとメモリテンプレートを取得",
+	"journey_new_step3":      "AIツールに同期して、すぐにコーディング開始",
+	"journey_new_cta":        "使い方を見る",
+	"journey_existing_title": "既存プロジェクトを整理する",
+	"journey_existing_desc":  "リポジトリで<code>aes init</code>を実行して、既存コードベースに構造化されたエージェントコンテキストを追加。",
+	"journey_existing_step1": "プロジェクトタイプを自動検出し、適切なテンプレートを提案",
+	"journey_existing_step2": "スキル、権限、メモリをワークフローに合わせてカスタマイズ",
+	"journey_existing_step3": "既存の<code>CLAUDE.md</code>や<code>.cursorrules</code>とクリーンにマージ",
+	"journey_existing_cta":   "使い方を見る",
 
 	// -- Features --
 	"feat_label":       "なぜ重要か",

@@ -1,6 +1,6 @@
 # Personal Assistant — Agent Instructions
 
-Personal AI assistant connected to messaging platforms via OpenClaw. Runs 24/7, responds across channels, and executes skills on demand.
+Autonomous AI assistant powered by OpenClaw. Runs 24/7, monitors channels, executes skills, and maintains proactive heartbeat tasks.
 
 ## Quick Reference
 
