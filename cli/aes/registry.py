@@ -15,6 +15,7 @@ from typing import Dict, List, Optional, Tuple
 REGISTRY_URL = os.environ.get("AES_REGISTRY_URL", "https://registry.aes-official.com")
 INDEX_PATH = "index.json"
 PACKAGES_PATH = "packages"
+_USER_AGENT = "aes-cli/0.11.0"
 
 
 def _validate_registry_url(url: str) -> str:
@@ -131,6 +132,7 @@ def fetch_index(registry_url: Optional[str] = None) -> dict:
     url = f"{base.rstrip('/')}/{INDEX_PATH}"
 
     req = urllib.request.Request(url)
+    req.add_header("User-Agent", _USER_AGENT)
     token = os.environ.get("AES_REGISTRY_KEY")
     if token:
         req.add_header("Authorization", f"Bearer {token}")
@@ -158,6 +160,7 @@ def download_package(
     tarball_path = dest / f"{name}-{version}.tar.gz"
 
     req = urllib.request.Request(url)
+    req.add_header("User-Agent", _USER_AGENT)
     token = os.environ.get("AES_REGISTRY_KEY")
     if token:
         req.add_header("Authorization", f"Bearer {token}")
@@ -206,6 +209,7 @@ def upload_package(
     # Upload tarball — server auto-updates index from X-AES-* headers
     upload_url = f"{base.rstrip('/')}/{PACKAGES_PATH}/{name}/{version}.tar.gz"
     req = urllib.request.Request(upload_url, data=tarball_data, method="PUT")
+    req.add_header("User-Agent", _USER_AGENT)
     req.add_header("Authorization", f"Bearer {token}")
     req.add_header("Content-Type", "application/gzip")
     req.add_header("X-AES-Description", description)

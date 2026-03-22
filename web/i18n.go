@@ -119,7 +119,6 @@ var translationsEN = Translations{
 	"stat_skills":    "Community skills",
 	"stat_tools":     "AI tools supported",
 	"stat_standard":  "Standard to learn",
-	"stat_agents":    "24/7 agents",
 
 	// -- Ecosystem --
 	"eco_label":    "The ecosystem",
@@ -361,7 +360,6 @@ var translationsJA = Translations{
 	"stat_skills":    "コミュニティスキル",
 	"stat_tools":     "対応AIツール",
 	"stat_standard":  "学ぶべきスタンダード",
-	"stat_agents":    "24/7エージェント",
 
 	// -- Ecosystem --
 	"eco_label":    "エコシステム",
