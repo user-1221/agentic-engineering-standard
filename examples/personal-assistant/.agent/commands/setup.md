@@ -40,3 +40,10 @@ If the registry is unreachable or returns no results, skip this phase and contin
 1. Run `aes validate` to check all files
 2. Run `aes sync -t openclaw --dry-run` to preview the generated config
 3. Run `aes sync -t openclaw` to generate the `.openclaw/` directory
+
+## Next Steps
+
+Setup is complete. The recommended flow from here:
+
+1. **`/build`** — construct the project source code using the finalized config
+2. **`/run`** — start the autonomous assistant loop

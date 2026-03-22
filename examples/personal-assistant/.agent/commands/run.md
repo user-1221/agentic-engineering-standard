@@ -19,15 +19,6 @@ N. [/run] YYYY-MM-DD: what was done — outcome
 
 When done, update your **Read Cursor** in the Workers table to the last entry number.
 
-## Registry Check
-
-Before starting, search the AES registry for reusable components:
-1. Use `aes_search` to find skills and templates matching this project's domain and stack
-2. If relevant packages exist, present them to the user before constructing from scratch
-3. Use `aes_install` to vendor approved packages — then build around them rather than duplicating
-
-If the registry is unreachable or returns no results, skip this step and continue.
-
 ## Completion Check
 
 After reading the Activity Log, check if the pipeline is already complete (all items at terminal status and no new items to process). If so:

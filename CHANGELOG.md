@@ -13,7 +13,8 @@ This project maintains two version tracks:
 ### Added
 - **Registry discovery in `/setup` and `/build`**: scaffolded commands now instruct agents to search the AES registry (`aes_search`, `aes_inspect`) for reusable skills/templates before building from scratch, and install approved packages via `aes_install`
 - New "Discover Skills from Registry" phase in `/setup` scaffold (both domain and non-domain variants)
-- New "Registry Check" section in workflow command scaffold (`/build`, `/train`, `/run`, etc.)
+- "Next Steps" section in `/setup` scaffold guiding users to `/build` → `/run` after setup
+- Registry discovery is `/setup`-only — `/build` assumes skills are already finalized
 
 ## [cli-v0.10.0] — 2026-03-22
 
