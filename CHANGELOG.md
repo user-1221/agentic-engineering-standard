@@ -8,6 +8,13 @@ This project maintains two version tracks:
 
 ## [Unreleased]
 
+## [cli-v0.12.1] — 2026-03-23
+
+### Fixed
+- **Japanese `/setup` template**: added missing "レジストリからスキルを発見" (Phase 4) — registry discovery was only in the English template since v0.11.0
+- **English `/setup` template**: fixed duplicate "Phase 5" numbering (Review Workflow Commands → Phase 6)
+- Renumbered all subsequent phases in both templates to 0–10 with no gaps
+
 ## [cli-v0.12.0] — 2026-03-23
 
 ### Added
