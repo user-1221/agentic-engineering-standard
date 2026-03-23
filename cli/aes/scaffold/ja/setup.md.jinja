@@ -112,7 +112,16 @@
 - インタビュー: 「APIキーや設定変数は必要ですか？」と確認
 必須変数とデフォルト値付きのオプション変数を列挙。
 
-## フェーズ 8: 検証と同期
+## フェーズ 8: 学習の設定（`.agent/learning/` が存在する場合）
+
+`.agent/learning/config.yaml` をレビュー:
+1. **抽出設定**: 予想されるセッション頻度に基づいて `max_candidates_per_session`（デフォルト3）と `min_session_length`（デフォルト5）を調整
+2. **信頼度の閾値**: `promotion_threshold`（0.6）と `promotion_min_validations`（3）をレビュー — 高速イテレーションには低い値、慎重な学習には高い値
+3. **コンテキスト読み込み**: コンテキストウィンドウの予算に基づいて `max_instincts_in_context`（デフォルト10）と `format`（compact vs full）を設定
+
+`.agent/learning/` が存在しない場合（学習なしのdev-assistプロジェクト）はこのフェーズをスキップ。
+
+## フェーズ 9: 検証と同期
 
 ```bash
 aes validate
@@ -228,7 +237,16 @@ aes sync
 - インタビュー: 「APIキーや設定変数は必要ですか？」と確認
 必須変数とデフォルト値付きのオプション変数を列挙。
 
-## フェーズ 8: 検証と同期
+## フェーズ 8: 学習の設定（`.agent/learning/` が存在する場合）
+
+`.agent/learning/config.yaml` をレビュー:
+1. **抽出設定**: 予想されるセッション頻度に基づいて `max_candidates_per_session`（デフォルト3）と `min_session_length`（デフォルト5）を調整
+2. **信頼度の閾値**: `promotion_threshold`（0.6）と `promotion_min_validations`（3）をレビュー — 高速イテレーションには低い値、慎重な学習には高い値
+3. **コンテキスト読み込み**: コンテキストウィンドウの予算に基づいて `max_instincts_in_context`（デフォルト10）と `format`（compact vs full）を設定
+
+`.agent/learning/` が存在しない場合（学習なしのdev-assistプロジェクト）はこのフェーズをスキップ。
+
+## フェーズ 9: 検証と同期
 
 ```bash
 aes validate

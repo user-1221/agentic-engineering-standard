@@ -162,20 +162,20 @@ class TestSyncCommand:
 
 
 class TestMemorySection:
-    """Test that the Memory Management section is conditional on /memory command."""
+    """Test that the Memory Discipline section is conditional on /memory command."""
 
     def test_memory_section_present_when_command_exists(self, tmp_path: Path) -> None:
-        """Projects with /memory command should get the Memory Management section."""
+        """Projects with /memory command should get the Memory Discipline section."""
         project = _copy_example("ml-pipeline", tmp_path)
         runner = CliRunner()
         runner.invoke(cli, ["sync", str(project), "-t", "claude"])
 
         content = (project / "CLAUDE.md").read_text()
-        assert "Memory Management" in content
-        assert "run `/memory`" in content
+        assert "Memory Discipline" in content
+        assert "MUST update" in content
 
     def test_memory_section_absent_when_command_missing(self, tmp_path: Path) -> None:
-        """Projects without /memory command should NOT get the Memory Management section."""
+        """Projects without /memory command should NOT get the Memory Discipline section."""
         project = _copy_example("ml-pipeline", tmp_path)
 
         # Remove the /memory command from agent.yaml
@@ -192,7 +192,7 @@ class TestMemorySection:
         runner.invoke(cli, ["sync", str(project), "-t", "claude"])
 
         content = (project / "CLAUDE.md").read_text()
-        assert "Memory Management" not in content
+        assert "Memory Discipline" not in content
 
 
 class TestPermissionsTranslation:

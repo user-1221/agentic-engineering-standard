@@ -8,6 +8,26 @@ This project maintains two version tracks:
 
 ## [Unreleased]
 
+## [cli-v0.12.0] — 2026-03-23
+
+### Added
+- **Memory Discipline enforcement**: all 6 sync targets now receive a "Memory Discipline" section (MUST-level instructions for updating `.agent/memory/operations.md` during work sessions). Previously only hinted in CLAUDE.md footer
+- **Instinct extraction in `/memory`**: new Phase 5 instructs agents to extract candidate instincts from sessions, promote validated candidates to active, and archive low-confidence instincts — completing the learning write path
+- **Decision record creation in `/memory`**: new Phase 6 instructs agents to create `.agent/memory/decisions/dr-NNN-*.yaml` files for significant technical decisions
+- **BOM update check in `/memory`**: Phase 3 now reminds agents to update `.agent/bom.yaml` when introducing new models, frameworks, tools, or data sources
+- **Learning config in `/setup`**: new phase for reviewing `.agent/learning/config.yaml` thresholds (extraction, confidence, context loading)
+- **Command inlining for Codex**: `aes sync -t codex` now inlines command runbooks (`/memory`, `/build`, `/train`, etc.) into AGENTS.md under a `# Commands` section
+- **Command inlining for OpenClaw**: `aes sync -t openclaw` now inlines command runbooks into workspace AGENTS.md
+- Shared `compose_commands_section()` and `compose_memory_discipline()` in composer for cross-target reuse
+
+### Changed
+- **Workflow command templates**: Memory and After Completion sections marked `(REQUIRED)` with MUST language; added verification gate ("Do NOT proceed until Activity Log entry is written")
+- **Orchestrator template**: Operations Memory section marked `(REQUIRED)` with fresh-start detection
+- **Instructions template**: added "Memory discipline" as a numbered Critical Rule (domain and generic paths)
+- **Operations.md template**: header rewritten with `REQUIRED` callout and 4-step numbered instructions
+- Refactored Claude target to use shared `compose_memory_discipline()` instead of inline code
+- All template changes applied to both EN and JA locales
+
 ## [cli-v0.11.0] — 2026-03-22
 
 ### Added

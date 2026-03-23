@@ -50,6 +50,14 @@ Update `.agent/memory/project.md` with items that belong in these sections:
 
 Keep `project.md` under 200 lines. If approaching the limit, consolidate or remove outdated entries rather than exceeding it.
 
+### BOM Check
+
+If this session introduced new AI models, frameworks, tools, or data sources, update `.agent/bom.yaml`:
+- New model → add to `models:` with provider, version, purpose
+- New framework/library → add to `frameworks:` with version
+- New tool (MCP server, CLI, API) → add to `tools:` with type
+- New data source → add to `data_sources:` with type and URI
+
 ## Phase 4: Save Structured Learnings
 
 For hard-won lessons with clear applicability, append to `.agent/memory/learnings.yaml`:
@@ -71,7 +79,92 @@ Only create structured learnings for insights that:
 - Required significant effort to discover, OR
 - Would cause real damage if forgotten
 
-## Phase 5: Session Snapshot
+## Phase 5: Extract Instincts (if `.agent/learning/` exists)
+
+Review the session for repeatable patterns worth codifying as instincts.
+
+### When to extract
+
+Only extract when a pattern was:
+- Applied successfully more than once in this session, OR
+- A correction the user gave that should become permanent behavior, OR
+- A non-obvious technique that took effort to discover
+
+Do NOT extract trivial patterns, one-off fixes, or project-specific details (those go in `project.md`).
+
+### How to extract
+
+1. Read `.agent/learning/config.yaml` for extraction settings
+2. For each candidate pattern, create a new file in `.agent/learning/instincts/candidates/`:
+
+```yaml
+apiVersion: aes/v1
+kind: Instinct
+
+metadata:
+  id: "kebab-case-descriptive-id"
+  created_at: "YYYY-MM-DDTHH:MM:SSZ"
+  last_validated: "YYYY-MM-DDTHH:MM:SSZ"
+  source_session: "YYYY-MM-DD"
+  tags: []
+
+pattern:
+  description: "What the pattern is — one clear sentence"
+  trigger: "When this pattern should activate"
+  action: "Step-by-step what to do"
+
+confidence:
+  score: 0.4
+  validations: 1
+  contradictions: 0
+  status: candidate
+```
+
+3. Limit to `max_candidates_per_session` from config (default: 3)
+
+### Manage existing instincts
+
+1. Check `.agent/learning/instincts/candidates/` — promote any with enough validations:
+   - If `validations >= 3` AND `score >= 0.6`: move file to `active/`, set `status: active`
+2. Check `.agent/learning/instincts/active/` — validate or contradict:
+   - If an active instinct was applied successfully this session: increment `validations`, update `last_validated`
+   - If an active instinct was contradicted: increment `contradictions`, reduce `score` by `decay_rate`
+   - If `score < min_score` (default 0.3): move file to `archived/`, set `status: archived`
+
+## Phase 6: Record Significant Decisions
+
+If the session involved a significant technical decision, create a decision record.
+
+### When to create a record
+
+- Chose between multiple valid alternatives with trade-offs
+- Deviated from a convention or standard approach
+- Rejected an approach after trying it (and why)
+- Overrode or adjusted a quality gate
+- Made a compliance-relevant choice
+
+### How to create
+
+Find the next available number in `.agent/memory/decisions/` and create:
+
+```yaml
+aes_decision: "1.4"
+id: "dr-NNN-short-slug"
+timestamp: "YYYY-MM-DDTHH:MM:SSZ"
+summary: "One sentence: what was decided and why"
+context: "What problem prompted this decision"
+alternatives:
+  - option: "Alternative A"
+    rejected_reason: "Why it was rejected"
+rationale: "Why the chosen approach is best given constraints"
+outcome: "What resulted — metrics, status, artifacts"
+approval: auto
+tags: []
+```
+
+Skip this phase for routine work that doesn't involve real alternatives.
+
+## Phase 7: Session Snapshot
 
 If the session involved substantial work, create `.agent/memory/sessions/YYYY-MM-DD.md`:
 
@@ -90,10 +183,13 @@ If the session involved substantial work, create `.agent/memory/sessions/YYYY-MM
 
 Skip this phase for minor sessions (quick fixes, small config changes).
 
-## Phase 6: Report
+## Phase 8: Report
 
 Summarize what was persisted:
 - Items added or updated in `project.md`
 - Learnings added to `learnings.yaml` (if any)
+- Instincts extracted or promoted (if any)
+- Decision records created (if any)
 - Session file created (if any)
 - Items skipped as duplicates
+- BOM entries updated (if any)

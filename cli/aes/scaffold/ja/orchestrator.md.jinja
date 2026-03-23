@@ -1,10 +1,11 @@
 {% if domain_config %}
 # {{ name }} — オーケストレーター
 
-## オペレーション記録
+## オペレーション記録（必須）
 
-`.agent/memory/operations.md` で各コマンドワーカーの現在の状態を確認してください。
-各コマンドにはアクティビティ履歴とチェックマーク付きのインデックスセクションがあります。
+決定を行う前に `.agent/memory/operations.md` を必ず読んでください。
+各コマンドワーカーは読了カーソルを保持しています — 自分のカーソル以降のエントリで他のワーカーの作業を確認してください。
+`aes init` 後にアクティビティエントリがない場合は、新規開始です — 直ちにログ記録を開始してください。
 {% if domain_config.workflow_commands %}
 追跡中のコマンド:
 {% for cmd in domain_config.workflow_commands %}

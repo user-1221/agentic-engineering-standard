@@ -20,6 +20,7 @@
 {% for rule in domain_config.instructions_rules %}
 {{ loop.index }}. {{ rule }}
 {% endfor %}
+{{ domain_config.instructions_rules|length + 1 }}. **メモリ規律** — 重要なアクションの後に `.agent/memory/operations.md` を必ず更新してください。セッション終了時に `/memory` を実行してください。これを怠ると次のセッションが盲目的に開始されます。
 
 ## 主要ワークフロー
 
@@ -165,6 +166,7 @@ idempotency:
      例: "Python 3.9+ — `from __future__ import annotations` を全ファイルで使用。" -->
 
 1. **グレースフルフェイル** — 各アイテムをtry/exceptでラップし、エラーをログして続行。
+2. **メモリ規律** — 重要なアクションの後に `.agent/memory/operations.md` を必ず更新。セッション終了時に `/memory` を実行。
 
 ## ドメインモデル
 

@@ -17,6 +17,7 @@ from aes.targets._composer import (
     compile_lifecycle_to_hooks_json,
     compose_instincts_section,
     compose_instructions_with_skill_index,
+    compose_memory_discipline,
     format_skill_permissions,
     translate_permissions_to_claude,
 )
@@ -65,18 +66,10 @@ class ClaudeTarget(SyncTarget):
             if instincts_md:
                 content += "\n" + instincts_md
 
-        # Memory management instruction — only if /memory command exists
-        has_memory_cmd = any(
-            cmd.get("id") == "memory" for cmd in ctx.commands
-        )
-        if has_memory_cmd:
-            content += (
-                "\n## Memory Management\n\n"
-                "At the end of significant work sessions \u2014 especially after "
-                "completing commands, making architectural decisions, or solving "
-                "difficult bugs \u2014 run `/memory` to persist learnings to "
-                "`.agent/memory/`.\n"
-            )
+        # Memory discipline instruction — only if /memory command exists
+        mem_disc = compose_memory_discipline(ctx.commands)
+        if mem_disc:
+            content += "\n" + mem_disc
 
         action = self._check_conflict(ctx.project_root, "CLAUDE.md", force)
         plan.files.append(GeneratedFile(

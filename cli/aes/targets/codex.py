@@ -12,9 +12,11 @@ from aes.targets._base import (
     SyncTarget,
 )
 from aes.targets._composer import (
+    compose_commands_section,
     compose_instincts_section,
     compose_instructions_with_skill_index,
     compose_lifecycle_to_markdown,
+    compose_memory_discipline,
     compose_rules_section,
     format_skill_permissions,
     merge_skill_to_skillmd,
@@ -77,6 +79,17 @@ class CodexTarget(SyncTarget):
             rules_md = compose_rules_section(ctx.rules_files)
             if rules_md:
                 content += "\n" + rules_md
+
+        # Commands (inlined — Codex has no separate command mechanism)
+        if ctx.commands:
+            cmds_md = compose_commands_section(ctx.commands)
+            if cmds_md:
+                content += "\n" + cmds_md
+
+        # Memory discipline
+        mem_disc = compose_memory_discipline(ctx.commands)
+        if mem_disc:
+            content += "\n" + mem_disc
 
         action = self._check_conflict(ctx.project_root, "AGENTS.md", force)
         plan.files.append(GeneratedFile(

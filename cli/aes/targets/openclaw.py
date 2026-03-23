@@ -17,9 +17,11 @@ from aes.targets._base import (
     SyncTarget,
 )
 from aes.targets._composer import (
+    compose_commands_section,
     compose_instincts_section,
     compose_instructions,
     compose_lifecycle_to_markdown,
+    compose_memory_discipline,
     compose_openclaw_json,
     compose_rules_section,
     merge_skill_to_skillmd,
@@ -152,6 +154,17 @@ class OpenClawTarget(SyncTarget):
             instincts_md = compose_instincts_section(ctx.active_instincts, fmt)
             if instincts_md:
                 agents_md += "\n" + instincts_md
+
+        # Commands (inlined — OpenClaw has no separate command mechanism)
+        if ctx.commands:
+            cmds_md = compose_commands_section(ctx.commands)
+            if cmds_md:
+                agents_md += "\n" + cmds_md
+
+        # Memory discipline
+        mem_disc = compose_memory_discipline(ctx.commands)
+        if mem_disc:
+            agents_md += "\n" + mem_disc
 
         plan.files.append(GeneratedFile(
             relative_path=f".openclaw/{workspace}/AGENTS.md",

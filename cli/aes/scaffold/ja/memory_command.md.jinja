@@ -50,6 +50,14 @@
 
 `project.md` を200行以下に維持してください。制限に近づいた場合は、超過するのではなく、古いエントリを統合または削除してください。
 
+### BOM チェック
+
+このセッションで新しいAIモデル、フレームワーク、ツール、またはデータソースを導入した場合、`.agent/bom.yaml` を更新:
+- 新しいモデル → `models:` にプロバイダー、バージョン、目的を追加
+- 新しいフレームワーク/ライブラリ → `frameworks:` にバージョンを追加
+- 新しいツール（MCPサーバー、CLI、API） → `tools:` にタイプを追加
+- 新しいデータソース → `data_sources:` にタイプとURIを追加
+
 ## フェーズ 4: 構造化された学習の保存
 
 明確な適用性を持つ苦労して得た教訓について、`.agent/memory/learnings.yaml` に追加:
@@ -71,7 +79,92 @@
 - 発見に大きな労力を要した、または
 - 忘れると実害が生じる
 
-## フェーズ 5: セッションスナップショット
+## フェーズ 5: インスティンクトの抽出（`.agent/learning/` が存在する場合）
+
+セッションをレビューし、インスティンクトとして体系化する価値のある繰り返しパターンを特定します。
+
+### 抽出する条件
+
+パターンが以下の場合にのみ抽出:
+- このセッションで2回以上成功して適用された、または
+- ユーザーから与えられた恒久的な行動変更となるべき修正、または
+- 発見に労力を要した非自明なテクニック
+
+些細なパターン、一回限りの修正、プロジェクト固有の詳細（それらは `project.md` に記載）は抽出しないでください。
+
+### 抽出方法
+
+1. `.agent/learning/config.yaml` を読んで抽出設定を確認
+2. 各候補パターンについて、`.agent/learning/instincts/candidates/` に新しいファイルを作成:
+
+```yaml
+apiVersion: aes/v1
+kind: Instinct
+
+metadata:
+  id: "ケバブケースの説明的id"
+  created_at: "YYYY-MM-DDTHH:MM:SSZ"
+  last_validated: "YYYY-MM-DDTHH:MM:SSZ"
+  source_session: "YYYY-MM-DD"
+  tags: []
+
+pattern:
+  description: "パターンの内容 — 明確な一文"
+  trigger: "このパターンが発動すべき条件"
+  action: "実行すべきステップ"
+
+confidence:
+  score: 0.4
+  validations: 1
+  contradictions: 0
+  status: candidate
+```
+
+3. 設定の `max_candidates_per_session`（デフォルト: 3）を上限とする
+
+### 既存インスティンクトの管理
+
+1. `.agent/learning/instincts/candidates/` を確認 — 十分な検証があるものを昇格:
+   - `validations >= 3` かつ `score >= 0.6` の場合: ファイルを `active/` に移動し、`status: active` に設定
+2. `.agent/learning/instincts/active/` を確認 — 検証または反証:
+   - アクティブなインスティンクトがこのセッションで成功裏に適用された場合: `validations` をインクリメントし、`last_validated` を更新
+   - アクティブなインスティンクトが反証された場合: `contradictions` をインクリメントし、`score` を `decay_rate` 分減少
+   - `score < min_score`（デフォルト 0.3）の場合: ファイルを `archived/` に移動し、`status: archived` に設定
+
+## フェーズ 6: 重要な決定の記録
+
+セッションで重要な技術的決定が行われた場合、決定記録を作成します。
+
+### 記録を作成する条件
+
+- トレードオフのある複数の有効な選択肢から選んだ場合
+- 規約やスタンダードなアプローチから逸脱した場合
+- 試した後にアプローチを却下した場合（とその理由）
+- 品質ゲートを上書きまたは調整した場合
+- コンプライアンスに関連する選択をした場合
+
+### 作成方法
+
+`.agent/memory/decisions/` で次の利用可能な番号を見つけて作成:
+
+```yaml
+aes_decision: "1.4"
+id: "dr-NNN-短いスラグ"
+timestamp: "YYYY-MM-DDTHH:MM:SSZ"
+summary: "一文: 何が決定されたか、なぜか"
+context: "この決定を促した問題"
+alternatives:
+  - option: "代替案A"
+    rejected_reason: "却下された理由"
+rationale: "制約を考慮して選択されたアプローチが最適である理由"
+outcome: "結果 — メトリクス、ステータス、成果物"
+approval: auto
+tags: []
+```
+
+実際の選択肢がないルーチン作業ではこのフェーズをスキップしてください。
+
+## フェーズ 7: セッションスナップショット
 
 セッションが実質的な作業を含んでいた場合、`.agent/memory/sessions/YYYY-MM-DD.md` を作成:
 
@@ -90,10 +183,13 @@
 
 軽微なセッション（クイックフィックス、小さな設定変更）ではこのフェーズをスキップしてください。
 
-## フェーズ 6: 報告
+## フェーズ 8: 報告
 
 保存されたものを要約:
 - `project.md` に追加または更新されたアイテム
 - `learnings.yaml` に追加された学習（ある場合）
+- 抽出または昇格されたインスティンクト（ある場合）
+- 作成された決定記録（ある場合）
 - 作成されたセッションファイル（ある場合）
 - 重複としてスキップされたアイテム
+- 更新されたBOMエントリ（ある場合）

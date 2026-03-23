@@ -6,17 +6,18 @@
 
 You are the **{{ cmd.trigger }}** worker — {{ cmd.worker_specialty or cmd.description }}.
 
-## Memory
+## Memory (REQUIRED)
 
-Before starting, read **all** of `.agent/memory/operations.md`.
+Before starting, you MUST read **all** of `.agent/memory/operations.md`.
 Check the Activity Log for entries since your last **Read Cursor** — these are things other workers did that you haven't seen yet.
 Use this context to inform your work (e.g. what `/build` constructed, what `/run` encountered, decisions made).
 
-After each phase, append a numbered entry to the Activity Log tagged with `{{ cmd.trigger }}`:
+After each phase, you MUST append a numbered entry to the Activity Log tagged with `{{ cmd.trigger }}`:
 ```
 N. [{{ cmd.trigger }}] YYYY-MM-DD: what was done — outcome
 ```
 
+Do NOT proceed to the next phase until the Activity Log entry is written.
 When done, update your **Read Cursor** in the Workers table to the last entry number.
 
 ## Completion Check
@@ -39,10 +40,12 @@ After reading the Activity Log, check if the pipeline is already complete (all i
 {{ phase.content }}
 {% endfor %}
 
-## After Completion
+## After Completion (REQUIRED)
 
 1. Update `.agent/memory/operations.md`:
    - Append final entries to the Activity Log
    - Update your **Read Cursor** to the last entry number
    - Add any cross-cutting issues or decisions to the Issues & Decisions section
-2. Report: phases completed, items processed, errors encountered
+2. If significant decisions were made, create a decision record in `.agent/memory/decisions/` (see `/memory` for format)
+3. Verify: confirm operations.md has been written before reporting completion
+4. Report: phases completed, items processed, errors encountered

@@ -1,9 +1,10 @@
 # {{ name }} — Operations Memory
 
-> Unified chronological log across all commands.
-> **Read the entire log** when starting any command — entries from other workers give you context.
-> After reading, update your **Read Cursor** below so you know where you left off next time.
-> Append new entries to the Activity Log tagged with your command.
+> **REQUIRED**: Every command MUST read this file before starting and update it after each action.
+> 1. Read the entire Activity Log — entries from other workers give you context
+> 2. After reading, update your **Read Cursor** in the Workers table
+> 3. After each action, append a numbered entry to the Activity Log
+> 4. Do NOT skip memory updates — the next session depends on this state
 
 ## Workers
 

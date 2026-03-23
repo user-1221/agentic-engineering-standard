@@ -6,6 +6,7 @@ from aes.targets._base import AES_SENTINEL_MD, AgentContext, GeneratedFile, Sync
 from aes.targets._composer import (
     compose_instincts_section,
     compose_instructions,
+    compose_memory_discipline,
     compose_rules_section,
     translate_permissions_to_markdown,
 )
@@ -57,6 +58,11 @@ class WindsurfTarget(SyncTarget):
             rules_md = compose_rules_section(ctx.rules_files)
             if rules_md:
                 content += "\n" + rules_md
+
+        # Memory discipline
+        mem_disc = compose_memory_discipline(ctx.commands)
+        if mem_disc:
+            content += "\n" + mem_disc
 
         action = self._check_conflict(ctx.project_root, ".windsurfrules", force)
         plan.files.append(GeneratedFile(

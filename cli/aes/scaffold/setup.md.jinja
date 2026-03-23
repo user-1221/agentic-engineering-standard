@@ -127,7 +127,16 @@ Edit `agent.yaml` environment section:
 - Interview: ask "any API keys or config vars needed?"
 List required vars and optional vars with defaults.
 
-## Phase 9: Validate and Sync
+## Phase 9: Configure Learning (if `.agent/learning/` exists)
+
+Review `.agent/learning/config.yaml`:
+1. **Extraction settings**: Adjust `max_candidates_per_session` (default 3) and `min_session_length` (default 5) based on expected session frequency
+2. **Confidence thresholds**: Review `promotion_threshold` (0.6) and `promotion_min_validations` (3) — lower for fast iteration, higher for conservative learning
+3. **Context loading**: Set `max_instincts_in_context` (default 10) and `format` (compact vs full) based on context window budget
+
+Skip this phase if `.agent/learning/` does not exist (dev-assist projects without learning).
+
+## Phase 10: Validate and Sync
 
 ```bash
 aes validate
@@ -265,7 +274,16 @@ Edit `agent.yaml` environment section:
 - Interview: ask "any API keys or config vars needed?"
 List required vars and optional vars with defaults.
 
-## Phase 9: Validate and Sync
+## Phase 9: Configure Learning (if `.agent/learning/` exists)
+
+Review `.agent/learning/config.yaml`:
+1. **Extraction settings**: Adjust `max_candidates_per_session` (default 3) and `min_session_length` (default 5) based on expected session frequency
+2. **Confidence thresholds**: Review `promotion_threshold` (0.6) and `promotion_min_validations` (3) — lower for fast iteration, higher for conservative learning
+3. **Context loading**: Set `max_instincts_in_context` (default 10) and `format` (compact vs full) based on context window budget
+
+Skip this phase if `.agent/learning/` does not exist (dev-assist projects without learning).
+
+## Phase 10: Validate and Sync
 
 ```bash
 aes validate

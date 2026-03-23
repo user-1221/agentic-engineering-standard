@@ -20,6 +20,7 @@
 {% for rule in domain_config.instructions_rules %}
 {{ loop.index }}. {{ rule }}
 {% endfor %}
+{{ domain_config.instructions_rules|length + 1 }}. **Memory discipline** — update `.agent/memory/operations.md` after every significant action. Run `/memory` at session end. Next session starts blind without this.
 
 ## Primary Workflow
 
@@ -165,6 +166,7 @@ Key rules: `aes_skill`/`aes_workflow` version key is **required**. `inputs` is a
      Example: "Python 3.9+ — use `from __future__ import annotations` everywhere." -->
 
 1. **Fail graceful** — Each item wrapped in try/except, log error, continue.
+2. **Memory discipline** — update `.agent/memory/operations.md` after every significant action. Run `/memory` at session end.
 
 ## Domain Model
 

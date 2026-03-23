@@ -1,10 +1,11 @@
 {% if domain_config %}
 # {{ name }} — Orchestrator
 
-## Operations Memory
+## Operations Memory (REQUIRED)
 
-Check `.agent/memory/operations.md` for the current state of each command worker.
-Each command has its own indexed section with activity history and checkmarks.
+You MUST read `.agent/memory/operations.md` before making any decisions.
+Each command worker maintains its Read Cursor — check for entries after yours to see what other workers have done.
+If operations.md has no activity entries after `aes init`, you are starting fresh — begin logging immediately.
 {% if domain_config.workflow_commands %}
 Commands tracked:
 {% for cmd in domain_config.workflow_commands %}

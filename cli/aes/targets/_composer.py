@@ -399,6 +399,46 @@ def merge_skill_to_skillmd(
     return "\n".join(lines) + "\n"
 
 
+def compose_commands_section(commands: List[Dict[str, Any]]) -> str:
+    """Render user-defined command runbooks as an inlined markdown section.
+
+    Used by targets that don't support separate command files (Codex, OpenClaw).
+    """
+    if not commands:
+        return ""
+    sections: List[str] = [
+        "# Commands\n",
+        "The following commands define multi-phase workflows:\n",
+    ]
+    for cmd in commands:
+        content = cmd.get("content", "").strip()
+        if content:
+            sections.append("---\n")
+            sections.append(content)
+    return "\n\n".join(sections) + "\n"
+
+
+def compose_memory_discipline(commands: List[Dict[str, Any]]) -> str:
+    """Render Memory Discipline section if /memory command exists."""
+    has_memory_cmd = any(cmd.get("id") == "memory" for cmd in commands)
+    if not has_memory_cmd:
+        return ""
+    return (
+        "## Memory Discipline\n\n"
+        "You MUST update `.agent/memory/` during work sessions:\n\n"
+        "1. **Before starting any workflow command** (`/build`, `/train`, "
+        "etc.): Read `.agent/memory/operations.md` \u2014 check the Activity "
+        "Log for entries since your last Read Cursor\n"
+        "2. **After each significant action**: Append a numbered entry to "
+        "the Activity Log in operations.md, tagged with your command\n"
+        "3. **At session end**: Run `/memory` to persist architectural "
+        "decisions, hard-won solutions, and status changes to "
+        "`project.md`\n\n"
+        "Memory updates are not optional. If you completed work but "
+        "didn't update memory, the next session starts blind.\n"
+    )
+
+
 def compose_instincts_section(
     instincts: List[Dict[str, Any]],
     fmt: str = "compact",
