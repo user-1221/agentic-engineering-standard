@@ -33,6 +33,7 @@ class AgentContext:
     active_instincts: List[dict] = field(default_factory=list)
     rules_config: Optional[dict] = None
     rules_files: Dict[str, str] = field(default_factory=dict)
+    verifiers: Optional[dict] = None
 
 
 @dataclass

@@ -1,4 +1,4 @@
-# Agentic Engineering Standard (AES) v1.4
+# Agentic Engineering Standard (AES) v1.5
 
 ## What Is AES?
 
@@ -27,6 +27,7 @@ my-project/
     memory/                 # Persistent agent learning
     learning/               # Continuous learning (instincts, config)
     rules/                  # Coding rules and conventions
+    verifiers/              # Verification gates and checks
     scripts/                # Hook implementation scripts
     overrides/              # Tool-specific config (claude/, cursor/, etc.)
   AGENT.md                  # Public-facing agent description
@@ -72,6 +73,7 @@ aes publish --template --registry  # publish .agent/ as a template
 | 13 | [Lifecycle](13-lifecycle.md) | Platform-agnostic lifecycle hooks |
 | 14 | [Learning](14-learning.md) | Continuous learning with instincts |
 | 15 | [Rules](15-rules.md) | Coding rules and conventions |
+| 16 | [Verification](16-verification.md) | Enforceable gates and verifiers |
 
 ## Design Principles
 

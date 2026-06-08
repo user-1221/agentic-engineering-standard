@@ -8,6 +8,15 @@ This project maintains two version tracks:
 
 ## [Unreleased]
 
+## [spec-v1.5] / [cli-v0.13.0] — 2026-06-08
+
+### Added
+- **Verification gates** (spec/16-verification.md) — `.agent/verifiers/verifiers.yaml` defines reusable checks (`script`, `llm`, `composite`) and project-level gates. A **gate** binds a verifier to a trigger (`on_tool`, `after_phase`, `on_sentinel`) with `on_fail` semantics (`revise`/`block`/`escalate`). One primitive makes three previously-advisory surfaces enforceable: command phases (08), workflow conditions (05), and rules (15)
+- **`verifiers.schema.json`** — JSON Schema (Draft 2020-12) for `verifiers.yaml`; `agent.schema.json` gains an additive `gates` array on commands and `workflow.schema.json` gains a `verify` field on transitions
+- **Compilation** — `script` + `on_tool` gates compile to blocking Claude `PreToolUse` hooks in `.claude/hooks.json` (hard enforcement); `llm` audits, `after_phase`, and `on_sentinel` render as a `## Verification Gates` instruction section. Non-hook targets (Codex/Copilot/Cursor/Windsurf/OpenClaw) degrade every gate to instructions — the same fidelity ladder as lifecycle hooks
+- **Validation** — `aes validate` checks verifier schema, composite cycles, unknown verifier references (in composites, gates, and workflow `verify`), and warns on missing scripts, `llm` verifiers bound `on_tool`, and `enforces` of unknown rules
+- **Dogfooded** in `examples/ml-pipeline` — a `publish-ready` composite gate audits conventions then mechanically verifies metrics before `/train` can run the publish stage
+
 ## [cli-v0.12.1] — 2026-03-23
 
 ### Fixed

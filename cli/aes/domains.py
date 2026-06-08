@@ -154,10 +154,11 @@ class DomainConfig:
     heartbeat_checklist: str = ""
     channels: Dict[str, Dict[str, str]] = field(default_factory=dict)
 
-    # Lifecycle / Learning / Rules scaffolding
+    # Lifecycle / Learning / Rules / Verifiers scaffolding
     scaffold_lifecycle: bool = True
     scaffold_learning: bool = False   # True for agent-integrated domains
     scaffold_rules: bool = True
+    scaffold_verifiers: bool = False  # True for agent-integrated domains
     lifecycle_profile: str = "standard"
 
 
@@ -536,6 +537,7 @@ ML_CONFIG = DomainConfig(
         {"name": "OPTUNA_N_TRIALS", "default": "50", "description": "Max trials per model"},
     ],
     scaffold_learning=True,
+    scaffold_verifiers=True,
 )
 
 
@@ -1346,6 +1348,7 @@ RESEARCH_CONFIG = DomainConfig(
         {"name": "MAX_ITEMS_PER_RUN", "default": "50", "description": "Maximum items to process per pipeline run"},
     ],
     scaffold_learning=True,
+    scaffold_verifiers=True,
 )
 
 
@@ -1396,6 +1399,7 @@ AGENT_INTEGRATED_BASE_CONFIG = DomainConfig(
     ],
     instructions_description="",   # empty -> falls through to TODO scaffolding in template
     scaffold_learning=True,
+    scaffold_verifiers=True,
 )
 
 
@@ -1598,6 +1602,7 @@ ASSISTANT_CONFIG = DomainConfig(
         {"name": "DISCORD_BOT_TOKEN", "description": "Bot token for Discord integration"},
     ],
     scaffold_learning=True,
+    scaffold_verifiers=True,
 )
 
 

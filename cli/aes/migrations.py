@@ -5,8 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
-# Must stay in sync with cli/aes/scaffold/agent.yaml.jinja
-CURRENT_SPEC_VERSION = "1.2"
+# Bumped by scripts/bump-version.py --spec; the target version `aes upgrade` migrates to.
+CURRENT_SPEC_VERSION = "1.5"
 
 
 @dataclass

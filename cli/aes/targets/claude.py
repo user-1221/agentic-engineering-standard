@@ -14,10 +14,12 @@ from aes.targets._base import (
     SyncTarget,
 )
 from aes.targets._composer import (
+    compile_gates_to_hooks,
     compile_lifecycle_to_hooks_json,
     compose_instincts_section,
     compose_instructions_with_skill_index,
     compose_memory_discipline,
+    compose_verification_to_markdown,
     format_skill_permissions,
     translate_permissions_to_claude,
 )
@@ -71,6 +73,15 @@ class ClaudeTarget(SyncTarget):
         if mem_disc:
             content += "\n" + mem_disc
 
+        # Verification gates — instruction-layer parts (llm audits, after_phase,
+        # on_sentinel). script+on_tool gates are enforced as hooks below and
+        # are not duplicated here.
+        verif_md = compose_verification_to_markdown(
+            ctx.verifiers, ctx.commands, target_has_hooks=True
+        )
+        if verif_md:
+            content += "\n" + verif_md
+
         action = self._check_conflict(ctx.project_root, "CLAUDE.md", force)
         plan.files.append(GeneratedFile(
             relative_path="CLAUDE.md",
@@ -108,21 +119,25 @@ class ClaudeTarget(SyncTarget):
                 action=action,
             ))
 
-        # 4. .claude/hooks.json — lifecycle hooks
+        # 4. .claude/hooks.json — lifecycle hooks + verification gates
+        hook_entries: List[dict] = []
         if ctx.lifecycle:
-            hooks_data = compile_lifecycle_to_hooks_json(ctx.lifecycle)
-            if hooks_data.get("hooks"):
-                hooks_data[AES_SENTINEL_JSON_KEY] = True
-                hooks_json = json.dumps(hooks_data, indent=2) + "\n"
-                action = self._check_conflict(
-                    ctx.project_root, ".claude/hooks.json", force
-                )
-                plan.files.append(GeneratedFile(
-                    relative_path=".claude/hooks.json",
-                    content=hooks_json,
-                    description="Claude Code lifecycle hooks",
-                    action=action,
-                ))
+            hook_entries.extend(
+                compile_lifecycle_to_hooks_json(ctx.lifecycle).get("hooks", [])
+            )
+        hook_entries.extend(compile_gates_to_hooks(ctx.verifiers, ctx.commands))
+        if hook_entries:
+            hooks_data = {"hooks": hook_entries, AES_SENTINEL_JSON_KEY: True}
+            hooks_json = json.dumps(hooks_data, indent=2) + "\n"
+            action = self._check_conflict(
+                ctx.project_root, ".claude/hooks.json", force
+            )
+            plan.files.append(GeneratedFile(
+                relative_path=".claude/hooks.json",
+                content=hooks_json,
+                description="Claude Code lifecycle hooks and verification gates",
+                action=action,
+            ))
 
         # 5. .claude/rules/{category}/{file}.md — coding conventions
         if ctx.rules_files:

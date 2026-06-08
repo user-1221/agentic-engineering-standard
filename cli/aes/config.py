@@ -40,6 +40,8 @@ LEARNING_CONFIG_FILE = "learning/config.yaml"
 INSTINCTS_DIR = "learning/instincts"
 RULES_DIR = "rules"
 RULES_CONFIG_FILE = "rules/rules.yaml"
+VERIFIERS_DIR = "verifiers"
+VERIFIERS_FILE = "verifiers/verifiers.yaml"
 SCRIPTS_DIR = "scripts"
 LOGS_DIR = "logs"
 
@@ -56,4 +58,5 @@ SCHEMA_MAP = {
     "instinct": "instinct.schema.json",
     "learning-config": "learning-config.schema.json",
     "rules-config": "rules-config.schema.json",
+    "verifiers": "verifiers.schema.json",
 }

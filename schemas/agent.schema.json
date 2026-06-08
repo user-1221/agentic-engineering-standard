@@ -271,8 +271,39 @@
         "id": { "type": "string" },
         "path": { "type": "string" },
         "trigger": { "type": "string", "pattern": "^/" },
-        "description": { "type": "string" }
+        "description": { "type": "string" },
+        "gates": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/gate" },
+          "description": "Verification gates bound to this command (see spec/16)"
+        }
       }
+    },
+    "gate": {
+      "type": "object",
+      "required": ["verifier"],
+      "properties": {
+        "verifier": { "type": "string", "description": "Id of a verifier from verifiers.yaml" },
+        "description": { "type": "string" },
+        "on_tool": { "type": "string", "description": "Tool matcher; hard gate via blocking hook" },
+        "after_phase": { "type": "integer", "minimum": 1, "description": "Runbook phase checkpoint" },
+        "on_sentinel": { "type": "string", "description": "Agent-signalled, hook-checked marker" },
+        "on_fail": {
+          "type": "object",
+          "properties": {
+            "action": { "type": "string", "enum": ["revise", "block", "escalate"] },
+            "max_retries": { "type": "integer", "minimum": 0 },
+            "message": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        { "required": ["on_tool"] },
+        { "required": ["after_phase"] },
+        { "required": ["on_sentinel"] }
+      ]
     },
     "env_var": {
       "type": "object",

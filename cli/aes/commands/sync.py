@@ -26,6 +26,7 @@ from aes.config import (
     RULES_CONFIG_FILE,
     RULES_DIR,
     SKILLS_DIR,
+    VERIFIERS_FILE,
 )
 from aes.i18n import t
 from aes.targets import TARGETS, TARGET_NAMES, AgentContext, SyncPlan
@@ -307,6 +308,13 @@ def _load_agent_context(project_root: Path) -> AgentContext:
                 key = f"{dir_name}/{md_file.name}"
                 rules_files[key] = content
 
+    # Load verifiers.yaml (verifier definitions + project-level gates)
+    verifiers: Optional[dict] = None
+    verifiers_path = agent_dir / VERIFIERS_FILE
+    if verifiers_path.exists():
+        with open(verifiers_path) as f:
+            verifiers = yaml.safe_load(f) or {}
+
     return AgentContext(
         project_root=project_root,
         agent_dir=agent_dir,
@@ -324,6 +332,7 @@ def _load_agent_context(project_root: Path) -> AgentContext:
         active_instincts=active_instincts,
         rules_config=rules_config,
         rules_files=rules_files,
+        verifiers=verifiers,
     )
 
 

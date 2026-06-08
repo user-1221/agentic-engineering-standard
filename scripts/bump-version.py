@@ -120,6 +120,19 @@ def bump_spec(version: str, *, dry_run: bool = False) -> list[str]:
             rel = jinja_file.relative_to(REPO_ROOT)
             changes.append(f"  {rel}: aes versions -> {version}")
 
+    # migrations.py — CURRENT_SPEC_VERSION (keeps `aes upgrade` targeting latest)
+    migrations_file = REPO_ROOT / "cli" / "aes" / "migrations.py"
+    text = migrations_file.read_text()
+    new_text = re.sub(
+        r'CURRENT_SPEC_VERSION = "\d+\.\d+"',
+        f'CURRENT_SPEC_VERSION = "{version}"',
+        text,
+    )
+    if text != new_text:
+        if not dry_run:
+            migrations_file.write_text(new_text)
+        changes.append(f"  cli/aes/migrations.py: CURRENT_SPEC_VERSION -> {version}")
+
     return changes
 
 

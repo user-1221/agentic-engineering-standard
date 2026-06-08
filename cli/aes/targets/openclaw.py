@@ -24,6 +24,7 @@ from aes.targets._composer import (
     compose_memory_discipline,
     compose_openclaw_json,
     compose_rules_section,
+    compose_verification_to_markdown,
     merge_skill_to_skillmd,
     translate_permissions_to_openshell,
 )
@@ -165,6 +166,13 @@ class OpenClawTarget(SyncTarget):
         mem_disc = compose_memory_discipline(ctx.commands)
         if mem_disc:
             agents_md += "\n" + mem_disc
+
+        # Verification gates (instruction-layer)
+        verif_md = compose_verification_to_markdown(
+            ctx.verifiers, ctx.commands, target_has_hooks=False
+        )
+        if verif_md:
+            agents_md += "\n" + verif_md
 
         plan.files.append(GeneratedFile(
             relative_path=f".openclaw/{workspace}/AGENTS.md",

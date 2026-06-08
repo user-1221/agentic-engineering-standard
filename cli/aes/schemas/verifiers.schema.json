@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aes.dev/schemas/verifiers/v1",
+  "title": "AES Verifiers",
+  "description": "Validates .agent/verifiers/verifiers.yaml — reusable verification checks and project-level gates",
+  "type": "object",
+  "required": ["apiVersion", "kind", "verifiers"],
+  "properties": {
+    "apiVersion": {
+      "type": "string",
+      "const": "aes/v1",
+      "description": "AES verifiers schema version"
+    },
+    "kind": {
+      "type": "string",
+      "const": "Verifiers",
+      "description": "Resource kind"
+    },
+    "verifiers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/verifier" },
+      "description": "Reusable verification checks, referenced by id from gates"
+    },
+    "gates": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/gate" },
+      "description": "Project-level gates that bind a verifier to a trigger regardless of command"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "verifier": {
+      "type": "object",
+      "required": ["id", "check"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "Unique verifier identifier (kebab-case)"
+        },
+        "description": {
+          "type": "string",
+          "description": "What this verifier checks"
+        },
+        "enforces": {
+          "type": ["string", "array"],
+          "items": { "type": "string" },
+          "description": "Rule id(s) from rules.yaml this verifier mechanically enforces (traceability)"
+        },
+        "check": {
+          "$ref": "#/$defs/check"
+        },
+        "on_fail": {
+          "$ref": "#/$defs/on_fail"
+        }
+      },
+      "additionalProperties": false
+    },
+    "check": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "command", "pass_when"],
+          "properties": {
+            "kind": { "const": "script" },
+            "command": {
+              "type": "string",
+              "description": "Shell command to execute (its exit code or JSON verdict is the gate)"
+            },
+            "pass_when": {
+              "type": "string",
+              "enum": ["exit_zero", "json_pass"],
+              "description": "exit_zero: exit 0 = PASS. json_pass: stdout {\"pass\": bool, ...} = PASS"
+            },
+            "timeout_seconds": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 30,
+              "description": "Max execution time before the verifier is killed (treated as FAIL)"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "prompt"],
+          "properties": {
+            "kind": { "const": "llm" },
+            "auditor": {
+              "type": "string",
+              "enum": ["inline", "subagent"],
+              "default": "inline",
+              "description": "inline: self-critique in the same context. subagent: fresh-context auditor (high fidelity)"
+            },
+            "prompt": {
+              "type": "string",
+              "description": "Audit instruction. Must direct a PASS / FAIL: <reasons> verdict"
+            },
+            "rules": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Rule ids from rules.yaml to audit the output against"
+            },
+            "pass_when": {
+              "type": "string",
+              "enum": ["json_pass"],
+              "default": "json_pass",
+              "description": "llm verifiers report a structured verdict; always json_pass"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "mode", "verifiers"],
+          "properties": {
+            "kind": { "const": "composite" },
+            "mode": {
+              "type": "string",
+              "enum": ["all", "sequence"],
+              "description": "all: run every sub-verifier, FAIL if any fail. sequence: stop at first FAIL"
+            },
+            "verifiers": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string" },
+              "description": "Ordered list of verifier ids to compose"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "on_fail": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": ["revise", "block", "escalate"],
+          "default": "revise",
+          "description": "revise: surface reasons and retry. block: hard-stop the action. escalate: hand off to user"
+        },
+        "max_retries": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 1,
+          "description": "For action=revise: attempts before falling through to escalate"
+        },
+        "message": {
+          "type": "string",
+          "description": "Guidance surfaced to the agent on failure"
+        }
+      },
+      "additionalProperties": false
+    },
+    "gate": {
+      "type": "object",
+      "required": ["verifier"],
+      "properties": {
+        "verifier": {
+          "type": "string",
+          "description": "Id of a verifier defined in this file"
+        },
+        "description": {
+          "type": "string",
+          "description": "Why this gate exists"
+        },
+        "on_tool": {
+          "type": "string",
+          "description": "Tool matcher (e.g. 'Bash: git push*', 'Edit|Write'). Compiles to a blocking hook — hard enforcement"
+        },
+        "after_phase": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Phase number in the bound command's runbook. Instruction-level checkpoint — soft enforcement"
+        },
+        "on_sentinel": {
+          "type": "string",
+          "description": "Sentinel name the agent signals; a hook verifies the marker — medium enforcement"
+        },
+        "on_fail": {
+          "$ref": "#/$defs/on_fail"
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        { "required": ["on_tool"] },
+        { "required": ["after_phase"] },
+        { "required": ["on_sentinel"] }
+      ]
+    }
+  }
+}

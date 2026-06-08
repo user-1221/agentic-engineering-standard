@@ -1,5 +1,5 @@
 # .agent/agent.yaml — AES Manifest
-aes: "1.4"
+aes: "1.5"
 
 name: "personal-assistant"
 version: "1.0.0"

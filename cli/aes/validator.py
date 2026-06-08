@@ -13,7 +13,7 @@ from jsonschema import Draft202012Validator, ValidationError
 from aes.config import (
     SCHEMAS_DIR, SCHEMA_MAP, BOM_FILE, DECISIONS_DIR,
     LIFECYCLE_FILE, LEARNING_CONFIG_FILE, INSTINCTS_DIR,
-    RULES_CONFIG_FILE, RULES_DIR, SCRIPTS_DIR,
+    RULES_CONFIG_FILE, RULES_DIR, SCRIPTS_DIR, VERIFIERS_FILE,
 )
 
 
@@ -282,11 +282,142 @@ def validate_agent_dir(agent_dir: Path) -> List[ValidationResult]:
         except Exception:
             pass
 
+    # Validate verifiers.yaml, gate bindings, and verify cross-references
+    results.extend(_validate_verifiers(agent_dir, manifest))
+
     # Validate skill dependency graph
     results.extend(_validate_skill_graph(agent_dir, manifest))
 
     # Quality checks (warnings)
     results.extend(_validate_skill_quality(agent_dir, manifest))
+
+    return results
+
+
+def _validate_verifiers(agent_dir: Path, manifest: dict) -> List[ValidationResult]:
+    """Validate verifiers.yaml, gate bindings, and verify cross-references.
+
+    Errors: schema violations, unknown verifier references (in composites,
+    gates, and workflow transitions), and composite cycles. Warnings: missing
+    script files, llm verifiers bound on_tool, and enforces of unknown rules.
+    """
+    results: List[ValidationResult] = []
+
+    verifiers_path = agent_dir / VERIFIERS_FILE
+    verifiers_doc: dict = {}
+    if verifiers_path.exists():
+        results.append(validate_file(verifiers_path, "verifiers"))
+        try:
+            verifiers_doc = load_yaml(verifiers_path)
+        except Exception:
+            return results  # parse error already reported by validate_file
+
+    # Verifier definitions by id
+    defs: dict = {}
+    for v in verifiers_doc.get("verifiers", []) or []:
+        vid = v.get("id")
+        if vid:
+            defs[vid] = v
+
+    def err(path: Path, msg: str, schema_type: str = "verifiers") -> None:
+        results.append(ValidationResult(
+            file_path=path, schema_type=schema_type, valid=False, errors=[msg]))
+
+    def warn(path: Path, msg: str, schema_type: str = "verifiers") -> None:
+        results.append(ValidationResult(
+            file_path=path, schema_type=schema_type, valid=True,
+            errors=[f"{msg} (warning)"]))
+
+    # --- Composite references + cycle detection (DFS with coloring) ---
+    WHITE, GRAY, BLACK = 0, 1, 2
+    color = {vid: WHITE for vid in defs}
+    cycle_nodes: set = set()
+
+    def visit(vid: str) -> None:
+        color[vid] = GRAY
+        check = defs[vid].get("check", {}) or {}
+        if check.get("kind") == "composite":
+            for m in check.get("verifiers", []) or []:
+                if m not in defs:
+                    err(verifiers_path,
+                        f"composite verifier '{vid}' references unknown verifier '{m}'")
+                    continue
+                if color.get(m) == GRAY:
+                    cycle_nodes.add(vid)
+                    cycle_nodes.add(m)
+                elif color.get(m) == WHITE:
+                    visit(m)
+        color[vid] = BLACK
+
+    for vid in list(defs):
+        if color[vid] == WHITE:
+            visit(vid)
+    if cycle_nodes:
+        err(verifiers_path,
+            f"circular composite verifier reference among: {', '.join(sorted(cycle_nodes))}")
+
+    # --- Per-verifier warnings: missing script, unknown enforced rule ---
+    rule_names: set = set()
+    rules_base = agent_dir / RULES_DIR
+    rules_present = rules_base.exists()
+    if rules_present:
+        for md in rules_base.glob("**/*.md"):
+            rule_names.add(md.stem)
+
+    for vid, v in defs.items():
+        check = v.get("check", {}) or {}
+        if check.get("kind") == "script":
+            cmd = check.get("command", "") or ""
+            for token in cmd.split():
+                if token.startswith(".agent/"):
+                    rel = token.split(".agent/", 1)[1]
+                    if not (agent_dir / rel).exists():
+                        warn(verifiers_path,
+                             f"verifier '{vid}' references script not found: {token}")
+                    break
+        enf = v.get("enforces")
+        names = [enf] if isinstance(enf, str) else (enf or [])
+        if rules_present:
+            for rn in names:
+                if rn not in rule_names:
+                    warn(verifiers_path,
+                         f"verifier '{vid}' enforces unknown rule '{rn}'")
+
+    # --- Gate cross-references (project-level + command-level) ---
+    def check_gate(gate: dict, where: str, path: Path, schema_type: str) -> None:
+        vid = gate.get("verifier")
+        if not vid:
+            return
+        if vid not in defs:
+            err(path, f"gate{where} references unknown verifier '{vid}'", schema_type)
+            return
+        if gate.get("on_tool") and (defs[vid].get("check", {}) or {}).get("kind") == "llm":
+            warn(path,
+                 f"gate{where}: llm verifier '{vid}' cannot be hard-enforced via "
+                 f"on_tool and will degrade to an instruction", schema_type)
+
+    for g in verifiers_doc.get("gates", []) or []:
+        check_gate(g, " (project-level)", verifiers_path, "verifiers")
+
+    manifest_path = agent_dir / "agent.yaml"
+    for cmd in manifest.get("commands", []) or []:
+        for g in cmd.get("gates", []) or []:
+            check_gate(g, f" in command '{cmd.get('id', '?')}'", manifest_path, "agent")
+
+    # --- Workflow transition verify cross-references ---
+    for wf_ref in manifest.get("workflows", []) or []:
+        wf_path = agent_dir / wf_ref.get("path", "")
+        if not wf_path.exists():
+            continue
+        try:
+            wf = load_yaml(wf_path)
+        except Exception:
+            continue
+        for tr in wf.get("transitions", []) or []:
+            vid = tr.get("verify")
+            if vid and vid not in defs:
+                err(wf_path,
+                    f"transition verify references unknown verifier '{vid}'", "workflow")
 
     return results
 

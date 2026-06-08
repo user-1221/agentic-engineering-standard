@@ -18,6 +18,7 @@ from aes.targets._composer import (
     compose_lifecycle_to_markdown,
     compose_memory_discipline,
     compose_rules_section,
+    compose_verification_to_markdown,
     format_skill_permissions,
     merge_skill_to_skillmd,
     translate_permissions_to_markdown,
@@ -90,6 +91,13 @@ class CodexTarget(SyncTarget):
         mem_disc = compose_memory_discipline(ctx.commands)
         if mem_disc:
             content += "\n" + mem_disc
+
+        # Verification gates (instruction-layer — Codex has no native hooks)
+        verif_md = compose_verification_to_markdown(
+            ctx.verifiers, ctx.commands, target_has_hooks=False
+        )
+        if verif_md:
+            content += "\n" + verif_md
 
         action = self._check_conflict(ctx.project_root, "AGENTS.md", force)
         plan.files.append(GeneratedFile(

@@ -1,0 +1,41 @@
+apiVersion: aes/v1
+kind: Verifiers
+
+# Reusable verification checks for the ML pipeline (see spec/16).
+verifiers:
+
+  # Tier 3 — deterministic: best experiment must clear the gate and beat baseline.
+  - id: metrics-beat-baseline
+    description: Best experiment clears the quality gate and beats baseline
+    enforces: model-quality
+    check:
+      kind: script
+      command: python .agent/verifiers/check_metrics.py
+      pass_when: exit_zero
+      timeout_seconds: 30
+    on_fail:
+      action: revise
+      max_retries: 2
+      message: "Metrics below gate — return to Phase 5 (Iterate) before publishing."
+
+  # Tier 2 — audit in a fresh-context subagent (no inherited dilution).
+  - id: rules-followed
+    description: Training changes comply with project conventions
+    check:
+      kind: llm
+      auditor: subagent
+      prompt: >
+        Audit the changes that produced this model against the listed rules.
+        They are the only constraints. Output {"pass": bool, "reasons": [...]}.
+      rules: [data-leakage, reproducibility]
+    on_fail:
+      action: revise
+      max_retries: 1
+
+  # Chained pipeline: audit first, then mechanically gate.
+  - id: publish-ready
+    description: Audit conventions, then verify metrics before any publish
+    check:
+      kind: composite
+      mode: sequence
+      verifiers: [rules-followed, metrics-beat-baseline]

@@ -8,6 +8,7 @@ import yaml
 from click.testing import CliRunner
 
 from aes.__main__ import cli
+from aes.migrations import CURRENT_SPEC_VERSION
 
 
 def _make_project(tmp_path: Path, aes_version: str = "1.0", commands: list = None) -> Path:
@@ -107,7 +108,7 @@ class TestUpgradeDryRun:
     def test_upgrade_up_to_date(self, tmp_path: Path) -> None:
         project = _make_project(
             tmp_path,
-            aes_version="1.2",
+            aes_version=CURRENT_SPEC_VERSION,
             commands=[
                 {
                     "id": "setup",
@@ -176,8 +177,8 @@ class TestUpgradeApply:
         with open(project / ".agent" / "agent.yaml") as f:
             manifest = yaml.safe_load(f)
 
-        # Version bumped to latest (1.2)
-        assert manifest["aes"] == "1.2"
+        # Version bumped to latest
+        assert manifest["aes"] == CURRENT_SPEC_VERSION
 
         # Memory command entry added
         cmd_ids = [c["id"] for c in manifest.get("commands", [])]
@@ -281,7 +282,7 @@ class TestUpgradeApply:
         assert (project / "CLAUDE.md").exists()
 
     def test_upgrade_v10_to_v12_creates_both(self, tmp_path: Path) -> None:
-        """Upgrading from 1.0 to 1.2 should apply both migrations."""
+        """Upgrading from 1.0 applies all migrations and bumps to the latest version."""
         project = _make_project(tmp_path, aes_version="1.0")
         runner = CliRunner()
         result = runner.invoke(cli, ["upgrade", str(project), "--apply"])
@@ -291,7 +292,7 @@ class TestUpgradeApply:
             manifest = yaml.safe_load(f)
 
         # Version should be latest
-        assert manifest["aes"] == "1.2"
+        assert manifest["aes"] == CURRENT_SPEC_VERSION
 
         # Memory command should be added
         cmd_ids = [c["id"] for c in manifest.get("commands", [])]
@@ -370,7 +371,7 @@ class TestUpgradeV11ToV12Apply:
 
         with open(project / ".agent" / "agent.yaml") as f:
             manifest = yaml.safe_load(f)
-        assert manifest["aes"] == "1.2"
+        assert manifest["aes"] == CURRENT_SPEC_VERSION
 
     def test_upgrade_preserves_existing_commands(self, tmp_path: Path) -> None:
         project = _make_v11_project(tmp_path)
@@ -410,7 +411,7 @@ class TestUpgradeV11ToV12Apply:
         assert "custom" in content
 
     def test_full_v10_to_v12_upgrade(self, tmp_path: Path) -> None:
-        """v1.0 project upgrades all the way to v1.2 in one pass."""
+        """v1.0 project upgrades all the way to the latest version in one pass."""
         project = _make_project(tmp_path, aes_version="1.0")
         runner = CliRunner()
         result = runner.invoke(cli, ["upgrade", str(project), "--apply"])
@@ -420,7 +421,7 @@ class TestUpgradeV11ToV12Apply:
             manifest = yaml.safe_load(f)
 
         # Should be at latest version
-        assert manifest["aes"] == "1.2"
+        assert manifest["aes"] == CURRENT_SPEC_VERSION
 
         # Memory command should exist (from 1.0→1.1)
         cmd_ids = [c["id"] for c in manifest.get("commands", [])]

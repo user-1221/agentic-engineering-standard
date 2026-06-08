@@ -866,3 +866,230 @@ def compose_openclaw_json(
             config["tools"] = {"exec": tools}
 
     return config
+
+
+# ──────────────────────────────────────────────────────────────────────────
+# Verification gates (spec/16)
+# ──────────────────────────────────────────────────────────────────────────
+
+def _verifiers_by_id(verifiers_doc: Optional[dict]) -> Dict[str, dict]:
+    """Map verifier id -> verifier definition."""
+    out: Dict[str, dict] = {}
+    for v in (verifiers_doc or {}).get("verifiers", []) or []:
+        vid = v.get("id")
+        if vid:
+            out[vid] = v
+    return out
+
+
+def collect_gates(
+    verifiers_doc: Optional[dict],
+    commands: Optional[List[dict]] = None,
+) -> List[dict]:
+    """Gather project-level and command-level gates into one list.
+
+    Each returned gate is a shallow copy with an added ``_source`` key
+    (the owning command id, or None for project-level gates).
+    """
+    gates: List[dict] = []
+    for g in (verifiers_doc or {}).get("gates", []) or []:
+        gate = dict(g)
+        gate.setdefault("_source", None)
+        gates.append(gate)
+    for cmd in commands or []:
+        for g in cmd.get("gates", []) or []:
+            gate = dict(g)
+            gate["_source"] = cmd.get("id")
+            gates.append(gate)
+    return gates
+
+
+def _resolve_verifier(
+    vid: str,
+    by_id: Dict[str, dict],
+    _seen: Optional[set] = None,
+) -> List[dict]:
+    """Expand a verifier id into its ordered leaf verifiers (script/llm).
+
+    Composites are flattened depth-first in declaration order. Cycles and
+    unknown ids contribute nothing (validation reports them separately).
+    """
+    _seen = _seen or set()
+    v = by_id.get(vid)
+    if v is None or vid in _seen:
+        return []
+    _seen = _seen | {vid}
+    check = v.get("check", {}) or {}
+    kind = check.get("kind")
+    if kind == "composite":
+        leaves: List[dict] = []
+        for member in check.get("verifiers", []) or []:
+            leaves.extend(_resolve_verifier(member, by_id, _seen))
+        return leaves
+    if kind in ("script", "llm"):
+        return [v]
+    return []
+
+
+def _parse_tool_matcher(matcher: str):
+    """Parse an on_tool matcher into (tool_names, command_pattern).
+
+    "Bash: git commit*" -> (["Bash"], "git commit*")
+    "Edit|Write"        -> (["Edit", "Write"], None)
+    "Bash"              -> (["Bash"], None)
+    """
+    matcher = (matcher or "").strip()
+    pattern: Optional[str] = None
+    tools_part = matcher
+    if ":" in matcher:
+        tools_part, pattern = matcher.split(":", 1)
+        pattern = pattern.strip() or None
+    tool_names = [t.strip() for t in tools_part.split("|") if t.strip()]
+    return tool_names, pattern
+
+
+def _shquote(s: str) -> str:
+    """Wrap a string in shell single-quotes, escaping any embedded quotes."""
+    return "'" + s.replace("'", "'\\''") + "'"
+
+
+def compile_gates_to_hooks(
+    verifiers_doc: Optional[dict],
+    commands: Optional[List[dict]] = None,
+) -> List[dict]:
+    """Compile script-backed `on_tool` gates into Claude PreToolUse hooks.
+
+    Only the hard-enforceable subset compiles to hooks: a gate whose
+    trigger is `on_tool` and whose verifier resolves to one or more
+    `script` leaves. Each script leaf becomes a blocking PreToolUse entry.
+    llm leaves, `after_phase`, and `on_sentinel` are instruction-layer
+    (see compose_verification_to_markdown).
+    """
+    by_id = _verifiers_by_id(verifiers_doc)
+    hooks: List[dict] = []
+    for gate in collect_gates(verifiers_doc, commands):
+        matcher = gate.get("on_tool")
+        if not matcher:
+            continue
+        tool_names, pattern = _parse_tool_matcher(matcher)
+        if not tool_names:
+            continue
+        for leaf in _resolve_verifier(gate.get("verifier", ""), by_id):
+            check = leaf.get("check", {}) or {}
+            if check.get("kind") != "script":
+                continue
+            command = check.get("command", "")
+            if not command:
+                continue
+            cmd = f"{command} --gate {leaf.get('id', gate.get('verifier', ''))}"
+            if pattern:
+                cmd += f" --match {_shquote(pattern)}"
+            entry: Dict[str, Any] = {
+                "type": "command",
+                "event": "PreToolUse",
+                "toolNames": tool_names,
+                "command": cmd,
+            }
+            timeout = check.get("timeout_seconds")
+            if timeout:
+                entry["timeout"] = timeout
+            hooks.append(entry)
+    return hooks
+
+
+def _trigger_label(gate: dict) -> str:
+    if gate.get("on_tool"):
+        return f"before `{gate['on_tool']}`"
+    if gate.get("after_phase"):
+        return f"after Phase {gate['after_phase']}"
+    if gate.get("on_sentinel"):
+        return f"on signal `{gate['on_sentinel']}`"
+    return "at the gate"
+
+
+def _on_fail_label(of: Optional[dict]) -> str:
+    if not of:
+        return ""
+    action = of.get("action", "revise")
+    parts = [action]
+    if action == "revise" and of.get("max_retries") is not None:
+        parts.append(f"(max {of['max_retries']} retries, then escalate)")
+    if of.get("message"):
+        parts.append(f"— {of['message']}")
+    return " ".join(parts)
+
+
+def compose_verification_to_markdown(
+    verifiers_doc: Optional[dict],
+    commands: Optional[List[dict]] = None,
+    target_has_hooks: bool = False,
+) -> str:
+    """Render verification gates as a Markdown instruction section.
+
+    On hook-capable targets (``target_has_hooks=True``) script+on_tool gates
+    are already enforced as blocking hooks and are omitted here; only the
+    instruction-layer parts (llm audits, after_phase, on_sentinel) render.
+    On other targets, every gate renders as an instruction.
+    """
+    by_id = _verifiers_by_id(verifiers_doc)
+    gates = collect_gates(verifiers_doc, commands)
+    if not gates:
+        return ""
+
+    blocks: List[str] = []
+    for gate in gates:
+        vid = gate.get("verifier", "")
+        leaves = _resolve_verifier(vid, by_id)
+        is_tool = bool(gate.get("on_tool"))
+        gate_of = gate.get("on_fail", {})
+
+        lines: List[str] = []
+        for leaf in leaves:
+            check = leaf.get("check", {}) or {}
+            kind = check.get("kind")
+            of_label = _on_fail_label(leaf.get("on_fail", gate_of))
+            if kind == "script":
+                # Already a hook on hook-capable targets when gated on a tool call
+                if is_tool and target_has_hooks:
+                    continue
+                line = (
+                    f"- **{leaf.get('id', '?')}** (script): run "
+                    f"`{check.get('command', '')}` — PASS when "
+                    f"`{check.get('pass_when', 'exit_zero')}`."
+                )
+                if of_label:
+                    line += f" On fail: {of_label}"
+                lines.append(line)
+            elif kind == "llm":
+                auditor = check.get("auditor", "inline")
+                rules = check.get("rules", []) or []
+                prompt = " ".join((check.get("prompt", "") or "").split())
+                line = f"- **{leaf.get('id', '?')}** (audit, {auditor}): {prompt}"
+                if rules:
+                    line += f" Rules: {', '.join(rules)}."
+                if of_label:
+                    line += f" On fail: {of_label}"
+                lines.append(line)
+
+        if not lines:
+            continue
+
+        header = f"### Gate: {vid} ({_trigger_label(gate)})"
+        if gate.get("_source"):
+            header += f" — command /{gate['_source']}"
+        block = [header]
+        if gate.get("description"):
+            block.append(gate["description"])
+        block.append("")
+        block.extend(lines)
+        blocks.append("\n".join(block))
+
+    if not blocks:
+        return ""
+
+    intro = (
+        "## Verification Gates\n\n"
+        "These checks gate the work. Run each at its trigger and honor the "
+        "verdict — do not proceed on FAIL.\n"
+    )
+    return intro + "\n" + "\n\n".join(blocks) + "\n"

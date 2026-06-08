@@ -33,6 +33,8 @@ from aes.config import (
     RULES_DIR,
     SCAFFOLD_DIR,
     SCRIPTS_DIR,
+    VERIFIERS_DIR,
+    VERIFIERS_FILE,
     SKILLS_DIR,
     REGISTRY_DIR,
     WORKFLOWS_DIR,
@@ -838,6 +840,37 @@ def init_cmd(
             "- Never share state between tests\n"
         )
         (agent_dir / RULES_DIR / "common" / "testing.md").write_text(starter_rule)
+
+    # Verification gates (agent-integrated domains)
+    if domain_config.scaffold_verifiers:
+        (agent_dir / VERIFIERS_DIR).mkdir(exist_ok=True)
+        verifiers_content = (
+            "# .agent/verifiers/verifiers.yaml — Verification Gates (spec/16)\n"
+            "apiVersion: aes/v1\n"
+            "kind: Verifiers\n"
+            "\n"
+            "# A verifier is a reusable check; a gate binds it to a trigger and\n"
+            "# enforces it. Only `script` verifiers gated `on_tool` are hard-enforced\n"
+            "# (compiled to a blocking Claude PreToolUse hook). `llm` audits and other\n"
+            "# triggers degrade to instructions. See spec/16-verification.md.\n"
+            "\n"
+            "verifiers:\n"
+            "  - id: tests-pass\n"
+            "    description: The project test suite passes\n"
+            "    check:\n"
+            "      kind: script\n"
+            "      command: \"make test\"        # replace: pytest -q, npm test, go test ./...\n"
+            "      pass_when: exit_zero        # exit 0 = PASS; non-zero = FAIL (blocks)\n"
+            "    on_fail:\n"
+            "      action: revise\n"
+            "      max_retries: 1\n"
+            "\n"
+            "# Uncomment to enforce — e.g. block commits until tests pass:\n"
+            "# gates:\n"
+            "#   - verifier: tests-pass\n"
+            "#     on_tool: \"Bash: git commit*\"\n"
+        )
+        (agent_dir / VERIFIERS_FILE).write_text(verifiers_content)
 
     # Auto-sync: generate tool-specific config files
     synced_files = run_sync(project_root, force=True, quiet=True)

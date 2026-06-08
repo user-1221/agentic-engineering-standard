@@ -85,6 +85,10 @@
           "items": { "type": "string" }
         },
         "on_failure": { "type": "string" },
+        "verify": {
+          "type": "string",
+          "description": "Id of a verifier (verifiers.yaml) that mechanically checks this transition's conditions"
+        },
         "description": { "type": "string" }
       }
     }

@@ -61,9 +61,24 @@ class TestInit:
         agent_yaml = tmp_path / ".agent" / "agent.yaml"
         with open(agent_yaml) as f:
             data = yaml.safe_load(f)
-        assert data["aes"] == "1.4"
+        assert data["aes"] == "1.5"
         assert data["name"] == "test-project"
         assert data["domain"] == "ml"
+
+    def test_init_ml_scaffolds_verifiers(self, tmp_path):
+        """Agent-integrated domains (ml) scaffold a valid verifiers.yaml."""
+        result = _init(tmp_path)  # default domain=ml
+        assert result.exit_code == 0
+        vpath = tmp_path / ".agent" / "verifiers" / "verifiers.yaml"
+        assert vpath.exists()
+        from aes.validator import validate_file
+        assert validate_file(vpath, "verifiers").valid
+
+    def test_init_web_no_verifiers(self, tmp_path):
+        """Dev-assist domains (web) do not scaffold verifiers by default."""
+        result = _init(tmp_path, domain="web")
+        assert result.exit_code == 0
+        assert not (tmp_path / ".agent" / "verifiers" / "verifiers.yaml").exists()
 
     def test_init_no_skills(self, tmp_path):
         result = _init(tmp_path, skills=False)
